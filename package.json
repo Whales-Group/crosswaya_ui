@@ -1,0 +1,36 @@
+{
+  "name": "crosswaya-ui",
+  "version": "0.1.0",
+  "private": false,
+  "type": "module",
+  "files": ["dist"],
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "sideEffects": ["./dist/tokens.css"],
+  "scripts": {
+    "build": "vue-tsc --noEmit && vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist/types",
+    "prepare": "npm run build"
+  },
+  "peerDependencies": {
+    "vue": "^3.5.0",
+    "@phosphor-icons/vue": "^2.2.1"
+  },
+  "devDependencies": {
+    "@phosphor-icons/vue": "^2.2.1",
+    "@tailwindcss/vite": "^4.3.5",
+    "@vitejs/plugin-vue": "^6.0.11",
+    "tailwindcss": "^4.3.5",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.0",
+    "vue": "^3.5.46",
+    "vue-tsc": "^3.3.14"
+  }
+}
