@@ -17,6 +17,7 @@
   "sideEffects": ["./dist/tokens.css"],
   "scripts": {
     "build": "vue-tsc --noEmit && vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist/types",
+    "prep": "node scripts/prep.mjs",
     "prepare": "npm run build"
   },
   "peerDependencies": {
