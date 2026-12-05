@@ -1,5 +1,19 @@
 import './tokens.css'
 
+export { CrosswayaIcon } from './icons/CrosswayaIcon'
+export type { CrosswayaIconName, CrosswayaIconProps } from './icons/CrosswayaIcon'
+export { default as DashboardProvider } from './components/dashboard/DashboardProvider.vue'
+export { default as DashboardLayout } from './components/dashboard/DashboardLayout.vue'
+export type { DashboardLayoutProps } from './components/dashboard/DashboardLayout.vue'
+export {
+  createDashboardController, provideDashboard, useDashboard,
+  useDashboardActions, useDashboardNavigation, useDashboardPrivacy, useDashboardTabs,
+} from './composables/dashboard'
+export type {
+  DashboardAction, DashboardController, DashboardControllerOptions,
+  DashboardDestination, DashboardTab,
+} from './composables/dashboard'
+
 export {
   BaseButton, BaseInput, BaseCard, BaseBadge,
   BaseTabs, BaseDialog, BaseToast, BaseAvatar,

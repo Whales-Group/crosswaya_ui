@@ -17,15 +17,14 @@
   "sideEffects": ["./dist/tokens.css"],
   "scripts": {
     "build": "vue-tsc --noEmit && vite build && vue-tsc --declaration --emitDeclarationOnly --outDir dist/types",
+    "test": "npm run build && node --test test/*.test.mjs",
     "prep": "node scripts/prep.mjs",
     "prepare": "npm run build"
   },
   "peerDependencies": {
-    "vue": "^3.5.0",
-    "@phosphor-icons/vue": "^2.2.1"
+    "vue": "^3.5.0"
   },
   "devDependencies": {
-    "@phosphor-icons/vue": "^2.2.1",
     "@tailwindcss/vite": "^4.3.5",
     "@vitejs/plugin-vue": "^6.0.11",
     "tailwindcss": "^4.3.5",

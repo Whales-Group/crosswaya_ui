@@ -12,7 +12,7 @@ export default defineConfig({
       cssFileName: 'tokens',
     },
     rollupOptions: {
-      external: ['vue', '@phosphor-icons/vue'],
+      external: ['vue'],
     },
   },
 })
