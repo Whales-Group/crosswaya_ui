@@ -32,6 +32,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
 <style scoped>
 .cw-segmented{display:flex;align-items:center;gap:4px;width:100%;min-height:48px;padding:4px;border-radius:999px;background:var(--subtle)}
 .cw-segmented button{flex:1;min-width:0;min-height:40px;padding:0 16px;border:0;border-radius:999px;background:transparent;color:var(--muted);font:inherit;font-size:14px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .16s,color .16s,box-shadow .16s}
+.cw-segmented button[aria-checked="true"]{animation:cw-segment-select .18s ease-out}@keyframes cw-segment-select{from{transform:scale(.97);opacity:.82}to{transform:scale(1);opacity:1}}
 .cw-segmented button:hover:not(:disabled){color:var(--ink)}.cw-segmented button[aria-checked="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 4px #24242614}.cw-segmented button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.cw-segmented button:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:600px){.cw-segmented{min-height:44px}.cw-segmented button{min-height:36px;padding-inline:12px;font-size:13px}}
 </style>

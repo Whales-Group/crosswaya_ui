@@ -38,7 +38,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
         :aria-selected="modelValue === tab.id"
         :aria-controls="groupId + '-panel-' + tab.id"
         :tabindex="modelValue === tab.id ? 0 : -1"
-        class="min-h-[44px] rounded-pill px-4 text-sm font-semibold text-muted"
+        class="cw-tab-trigger min-h-[44px] rounded-pill px-4 text-sm font-semibold text-muted"
         :class="{ 'bg-surface text-ink shadow-card': modelValue === tab.id }"
         @click="select(index)"
         @keydown="onKeydown($event, index)"
@@ -55,3 +55,4 @@ function onKeydown(event: KeyboardEvent, index: number) {
     ><slot :name="tab.id" /></div>
   </div>
 </template>
+<style scoped>.cw-tab-trigger{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}.cw-tab-trigger[aria-selected="true"]{animation:cw-tab-select .18s ease-out}@keyframes cw-tab-select{from{transform:scale(.98);opacity:.86}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.cw-tab-trigger{transition:none}.cw-tab-trigger[aria-selected="true"]{animation:none}}</style>
