@@ -27,7 +27,8 @@ function onKeydown(event: KeyboardEvent, index: number) {
 </script>
 <template>
   <div>
-    <div role="tablist" :aria-label="label" class="inline-flex rounded-pill bg-subtle p-1">
+    <div role="tablist" :aria-label="label" class="cw-tabs-list" :style="{ '--cw-tab-count': tabs.length, '--cw-tab-index': Math.max(0, tabs.findIndex(tab => tab.id === modelValue)) }">
+      <span class="cw-tabs-indicator" aria-hidden="true" />
       <button
         v-for="(tab, index) in tabs"
         :id="groupId + '-tab-' + tab.id"
@@ -39,7 +40,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
         :aria-controls="groupId + '-panel-' + tab.id"
         :tabindex="modelValue === tab.id ? 0 : -1"
         class="cw-tab-trigger min-h-[44px] rounded-pill px-4 text-sm font-semibold text-muted"
-        :class="{ 'bg-surface text-ink shadow-card': modelValue === tab.id }"
+        :class="{ 'cw-tab-trigger--active': modelValue === tab.id }"
         @click="select(index)"
         @keydown="onKeydown($event, index)"
       >{{ tab.label }}</button>
@@ -55,4 +56,4 @@ function onKeydown(event: KeyboardEvent, index: number) {
     ><slot :name="tab.id" /></div>
   </div>
 </template>
-<style scoped>.cw-tab-trigger{transition:background-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}.cw-tab-trigger[aria-selected="true"]{animation:cw-tab-select .18s ease-out}@keyframes cw-tab-select{from{transform:scale(.98);opacity:.86}to{transform:scale(1);opacity:1}}@media(prefers-reduced-motion:reduce){.cw-tab-trigger{transition:none}.cw-tab-trigger[aria-selected="true"]{animation:none}}</style>
+<style scoped>.cw-tabs-list{position:relative;isolation:isolate;display:flex;width:100%;align-items:center;gap:4px;border-radius:999px;background:var(--subtle);padding:4px}.cw-tabs-indicator{position:absolute;z-index:-1;left:4px;top:4px;bottom:4px;width:calc((100% - 8px - (4px * (var(--cw-tab-count) - 1))) / var(--cw-tab-count));border-radius:999px;background:var(--surface);box-shadow:var(--shadow-card);transform:translateX(calc(var(--cw-tab-index) * (100% + 4px)));transition:transform .24s cubic-bezier(.2,.8,.2,1)}.cw-tab-trigger{position:relative;z-index:1;flex:1;min-width:0;transition:color .18s ease,font-weight .18s ease}.cw-tab-trigger--active{color:var(--ink)}@media(prefers-reduced-motion:reduce){.cw-tabs-indicator,.cw-tab-trigger{transition:none}}</style>
