@@ -80,6 +80,7 @@ function adjust(direction: number) {
 <style scoped>
 .cw-number {
     display: grid;
+    align-content: start;
     gap: 8px;
 }
 .cw-number label {
@@ -89,6 +90,8 @@ function adjust(direction: number) {
 .cw-number-wrap {
     display: flex;
     align-items: center;
+    box-sizing: border-box;
+    height: 44px;
     border: 1px solid var(--color-input-border);
     border-radius: 12px;
     background: var(--surface);
@@ -100,7 +103,7 @@ function adjust(direction: number) {
 .cw-number-wrap input {
     flex: 1;
     min-width: 0;
-    min-height: 44px;
+    height: 100%;
     border: 0;
     outline: 0;
     background: transparent;
@@ -110,7 +113,7 @@ function adjust(direction: number) {
 }
 .cw-number-wrap button {
     width: 44px;
-    height: 44px;
+    height: 100%;
     border: 0;
     background: transparent;
     color: var(--ink);

@@ -36,7 +36,7 @@ function focusOption(index: number) {
   let next = (index + count) % count
   for (let attempts = 0; attempts < count && visible.value[next]?.disabled; attempts++) next = (next + 1) % count
   activeIndex.value = next
-  nextTick(() => optionButtons.value[next]?.focus())
+  nextTick(() => optionButtons.value[next]?.focus({ preventScroll: true }))
 }
 function onTriggerKeydown(event: KeyboardEvent) {
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
@@ -86,7 +86,7 @@ function choose(option: SelectOption) {
 </template>
 
 <style scoped>
-.cw-field{display:grid;gap:8px}.cw-field label{font-size:14px;font-weight:600}.cw-field :deep(.cw-popover-trigger){display:flex;width:100%}.cw-field-error,.cw-field-helper{margin:0;font-size:12px}.cw-field-error{color:var(--danger)}.cw-field-helper{color:var(--muted)}
+.cw-field{display:grid;align-content:start;gap:8px}.cw-field label{font-size:14px;font-weight:600}.cw-field :deep(.cw-popover-trigger){display:flex;width:100%}.cw-field-error,.cw-field-helper{margin:0;font-size:12px}.cw-field-error{color:var(--danger)}.cw-field-helper{color:var(--muted)}
 .cw-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:0 14px;border:1px solid var(--color-input-border);border-radius:12px;background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer}.cw-select-trigger:hover:not(:disabled),.cw-select-trigger[aria-expanded="true"]{border-color:var(--accent)}.cw-select-trigger[aria-invalid="true"]{border-color:var(--danger)}.cw-select-trigger:disabled{opacity:.5;cursor:not-allowed}.cw-placeholder{color:var(--muted)}
 .cw-select-search{width:100%;min-height:40px;padding:0 12px;border:1px solid var(--color-input-border);border-radius:10px;outline:none}.cw-select-search:focus{border-color:var(--accent)}.cw-select-options{max-height:280px;overflow:auto;padding-top:4px}.cw-select-option{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;text-align:left;cursor:pointer}.cw-select-option:hover,.cw-select-option:focus-visible{background:var(--accent-soft);outline:none}.cw-select-option[aria-selected="true"]{color:var(--accent);font-weight:600}.cw-select-option:disabled{opacity:.45;cursor:not-allowed}.cw-select-option small{display:block;margin-top:2px;color:var(--muted);font-size:12px;font-weight:400}.cw-select-empty{margin:12px;color:var(--muted);font-size:13px}
 </style>

@@ -86,6 +86,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
 <style scoped>
 .cw-otp {
     display: grid;
+    align-content: start;
     gap: 8px;
 }
 .cw-otp-boxes {

@@ -32,17 +32,17 @@ function onKeydown(event: KeyboardEvent) {
     const items = focusable(panel)
     if (!items.length) {
       event.preventDefault()
-      panel.focus()
+      panel.focus({ preventScroll: true })
       return
     }
     const first = items[0]!
     const last = items.at(-1)!
     if (event.shiftKey && (document.activeElement === first || !panel.contains(document.activeElement))) {
       event.preventDefault()
-      last.focus()
+      last.focus({ preventScroll: true })
     } else if (!event.shiftKey && (document.activeElement === last || !panel.contains(document.activeElement))) {
       event.preventDefault()
-      first.focus()
+      first.focus({ preventScroll: true })
     }
   }
 }
@@ -115,14 +115,14 @@ export function useOverlayEngine(open: Ref<boolean>, options: OverlayOptions) {
       })
       await nextTick()
       if (current !== generation || !open.value) return
-      if (options.initialFocus === 'panel') panel.value?.focus()
-      else if (options.initialFocus !== 'none') (panel.value && focusable(panel.value)[0] || panel.value)?.focus()
+      if (options.initialFocus === 'panel') panel.value?.focus({ preventScroll: true })
+      else if (options.initialFocus !== 'none') (panel.value && focusable(panel.value)[0] || panel.value)?.focus({ preventScroll: true })
     } else {
       unregister?.()
       unregister = undefined
       await nextTick()
       if (current !== generation) return
-      restoreFocus?.focus()
+      restoreFocus?.focus({ preventScroll: true })
       restoreFocus = null
     }
   }, { immediate: true })

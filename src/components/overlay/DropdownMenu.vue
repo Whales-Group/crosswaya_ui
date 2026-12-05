@@ -23,7 +23,7 @@ function move(index: number) {
   let next = (index + count) % count
   for (let attempts = 0; attempts < count && props.items[next]?.disabled; attempts++) next = (next + 1) % count
   active.value = next
-  nextTick(() => buttons.value[next]?.focus())
+  nextTick(() => buttons.value[next]?.focus({ preventScroll: true }))
 }
 function onKeydown(event: KeyboardEvent) {
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

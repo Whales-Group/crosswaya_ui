@@ -50,6 +50,7 @@ defineEmits<{ "update:modelValue": [value: string] }>();
 <style scoped>
 .cw-textarea {
     display: grid;
+    align-content: start;
     gap: 8px;
 }
 .cw-textarea label {
@@ -60,7 +61,7 @@ defineEmits<{ "update:modelValue": [value: string] }>();
     width: 100%;
     min-height: 100px;
     padding: 12px 14px;
-    resize: vertical;
+    resize: none;
     border: 1px solid var(--color-input-border);
     border-radius: 12px;
     background: var(--surface);
