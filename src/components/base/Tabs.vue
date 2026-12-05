@@ -3,11 +3,25 @@ export interface TabItem { id: string; label: string }
 export interface TabsProps { tabs: TabItem[]; modelValue: string; label: string }
 </script>
 <script setup lang="ts">
-import { useId, ref } from 'vue'
+import { nextTick, onBeforeUnmount, onMounted, useId, ref, watch } from 'vue'
 const props = defineProps<TabsProps>()
 const emit = defineEmits<{ 'update:modelValue': [id: string] }>()
 const groupId = useId()
 const buttons = ref<HTMLButtonElement[]>([])
+const root = ref<HTMLElement | null>(null)
+const indicator = ref<HTMLElement | null>(null)
+const indicatorReady = ref(false)
+let resizeObserver: ResizeObserver | undefined
+function positionIndicator() {
+  const index = props.tabs.findIndex(tab => tab.id === props.modelValue)
+  const button = buttons.value[index]
+  if (!button || !root.value || !indicator.value) return
+  indicator.value.style.left = `${button.offsetLeft}px`
+  indicator.value.style.width = `${button.offsetWidth}px`
+}
+watch(() => props.modelValue, async () => { await nextTick(); positionIndicator() })
+onMounted(async () => { await nextTick(); positionIndicator(); requestAnimationFrame(() => { indicatorReady.value = true }); if (typeof ResizeObserver !== 'undefined' && root.value) { resizeObserver = new ResizeObserver(positionIndicator); resizeObserver.observe(root.value) } })
+onBeforeUnmount(() => resizeObserver?.disconnect())
 function select(index: number) {
   const tab = props.tabs[index]
   if (!tab) return
@@ -27,8 +41,8 @@ function onKeydown(event: KeyboardEvent, index: number) {
 </script>
 <template>
   <div>
-    <div role="tablist" :aria-label="label" class="cw-tabs-list" :style="{ '--cw-tab-count': tabs.length, '--cw-tab-index': Math.max(0, tabs.findIndex(tab => tab.id === modelValue)) }">
-      <span class="cw-tabs-indicator" aria-hidden="true" />
+    <div ref="root" role="tablist" :aria-label="label" class="cw-tabs-list" :class="{ 'cw-tabs-list--ready': indicatorReady }">
+      <span ref="indicator" class="cw-tabs-indicator" aria-hidden="true" />
       <button
         v-for="(tab, index) in tabs"
         :id="groupId + '-tab-' + tab.id"
@@ -56,4 +70,4 @@ function onKeydown(event: KeyboardEvent, index: number) {
     ><slot :name="tab.id" /></div>
   </div>
 </template>
-<style scoped>.cw-tabs-list{position:relative;isolation:isolate;display:flex;width:100%;align-items:center;gap:4px;border-radius:999px;background:var(--subtle);padding:4px}.cw-tabs-indicator{position:absolute;z-index:-1;left:4px;top:4px;bottom:4px;width:calc((100% - 8px - (4px * (var(--cw-tab-count) - 1))) / var(--cw-tab-count));border-radius:999px;background:var(--surface);box-shadow:var(--shadow-card);transform:translateX(calc(var(--cw-tab-index) * (100% + 4px)));transition:transform .24s cubic-bezier(.2,.8,.2,1)}.cw-tab-trigger{position:relative;z-index:1;flex:1;min-width:0;transition:color .18s ease,font-weight .18s ease}.cw-tab-trigger--active{color:var(--ink)}@media(prefers-reduced-motion:reduce){.cw-tabs-indicator,.cw-tab-trigger{transition:none}}</style>
+<style scoped>.cw-tabs-list{position:relative;isolation:isolate;display:flex;width:100%;align-items:center;gap:4px;border-radius:999px;background:var(--subtle);padding:4px}.cw-tabs-indicator{opacity:0;position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:0;border-radius:999px;background:var(--surface);box-shadow:var(--shadow-card);transition:left .24s cubic-bezier(.2,.8,.2,1),width .18s ease}.cw-tabs-list--ready .cw-tabs-indicator{opacity:1}.cw-tab-trigger{position:relative;z-index:1;flex:1;min-width:0;transition:color .18s ease,font-weight .18s ease}.cw-tab-trigger--active{color:var(--ink)}@media(prefers-reduced-motion:reduce){.cw-tabs-indicator,.cw-tab-trigger{transition:none}}</style>
