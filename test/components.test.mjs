@@ -2,7 +2,7 @@ import assert from 'node:assert/strict'
 import test from 'node:test'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from '@vue/server-renderer'
-import { Button, Select, TextField, DropdownMenu, createToastController } from '../dist/index.js'
+import { Button, Select, TextField, DropdownMenu, Toast, createToastController } from '../dist/index.js'
 
 async function render(component, props, slots) {
   return renderToString(createSSRApp({ render: () => h(component, props, slots) }))
@@ -45,4 +45,14 @@ test('toast controller caps visible entries and supports actions and dismissal',
   assert.equal(toast.items.value.find(item => item.id === second)?.open, false)
   await new Promise(resolve => setTimeout(resolve, 270))
   assert.equal(toast.items.value.some(item => item.id === first), false)
+})
+
+test('toast renders the shared alert appearance inside its overlay', async () => {
+  const context = {}
+  await renderToString(createSSRApp({ render: () => h(Toast, {
+    title: 'Saved', message: 'Changes are ready', tone: 'success',
+  }) }), context)
+  assert.match(context.teleports.body, /cw-alert--success/)
+  assert.match(context.teleports.body, /Saved/)
+  assert.match(context.teleports.body, /Changes are ready/)
 })

@@ -61,5 +61,5 @@ function choose(item: DropdownMenuItem) {
 </template>
 
 <style scoped>
-.cw-dropdown-field{display:inline-grid;gap:8px}.cw-menu-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}.cw-menu-item:hover,.cw-menu-item:focus-visible{background:var(--accent-soft);outline:none}.cw-menu-item--danger{color:var(--danger)}.cw-menu-item:disabled{opacity:.45;cursor:not-allowed}
+.cw-dropdown-field{display:inline-grid;align-content:start;gap:8px}.cw-menu-item{display:flex;align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:14px;text-align:left;cursor:pointer}.cw-menu-item:hover,.cw-menu-item:focus-visible{background:var(--accent-soft);outline:none}.cw-menu-item--danger{color:var(--danger)}.cw-menu-item:disabled{opacity:.45;cursor:not-allowed}
 </style>
