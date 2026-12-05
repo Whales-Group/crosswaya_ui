@@ -1,0 +1,4 @@
+<script lang="ts">export interface ButtonGroupProps { label: string; attached?: boolean; vertical?: boolean }</script>
+<script setup lang="ts">defineProps<ButtonGroupProps>()</script>
+<template><div role="group" :aria-label="label" class="cw-button-group" :class="{ 'cw-button-group--attached': attached, 'cw-button-group--vertical': vertical }"><slot /></div></template>
+<style scoped>.cw-button-group{display:inline-flex;align-items:stretch;gap:8px;flex-wrap:wrap}.cw-button-group--vertical{flex-direction:column}.cw-button-group--attached{gap:0}.cw-button-group--attached :deep(.cw-button){border-radius:0}.cw-button-group--attached :deep(.cw-button:first-child){border-radius:12px 0 0 12px}.cw-button-group--attached :deep(.cw-button:last-child){border-radius:0 12px 12px 0}.cw-button-group--attached :deep(.cw-button:not(:first-child)){margin-left:-1px}</style>

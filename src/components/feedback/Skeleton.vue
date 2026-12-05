@@ -1,0 +1,4 @@
+<script lang="ts">export interface SkeletonProps { width?: string; height?: string; shape?: 'rounded' | 'pill' | 'circle'; label?: string }</script>
+<script setup lang="ts">withDefaults(defineProps<SkeletonProps>(), { width: '100%', height: '16px', shape: 'rounded' })</script>
+<template><span class="cw-skeleton" :class="`cw-skeleton--${shape}`" :style="{ width, height }" role="status" :aria-label="label ?? 'Loading'" /></template>
+<style scoped>.cw-skeleton{display:inline-block;max-width:100%;background:linear-gradient(90deg,var(--subtle),var(--line),var(--subtle));background-size:200% 100%;animation:cw-skeleton-shift 1.4s ease-in-out infinite}.cw-skeleton--rounded{border-radius:8px}.cw-skeleton--pill{border-radius:999px}.cw-skeleton--circle{border-radius:50%}@keyframes cw-skeleton-shift{to{background-position-x:-200%}}@media(prefers-reduced-motion:reduce){.cw-skeleton{animation:none;background:var(--subtle)}}</style>

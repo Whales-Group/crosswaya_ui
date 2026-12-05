@@ -1,0 +1,4 @@
+<script lang="ts">export interface TagProps { tone?: 'neutral' | 'accent' | 'success' | 'warning' | 'danger'; size?: 'small' | 'medium' }</script>
+<script setup lang="ts">withDefaults(defineProps<TagProps>(), { tone: 'neutral', size: 'medium' })</script>
+<template><span class="cw-tag" :class="[`cw-tag--${tone}`, `cw-tag--${size}`]"><slot /></span></template>
+<style scoped>.cw-tag{display:inline-flex;align-items:center;min-height:24px;padding:2px 9px;border-radius:999px;background:var(--subtle);color:var(--ink);font-size:12px;font-weight:600}.cw-tag--accent{background:var(--accent-soft);color:var(--accent)}.cw-tag--success{background:var(--mint);color:var(--mint-ink)}.cw-tag--warning{background:var(--blue);color:var(--blue-ink)}.cw-tag--danger{background:var(--danger-soft);color:var(--danger)}.cw-tag--small{min-height:20px;padding:1px 7px;font-size:11px}</style>

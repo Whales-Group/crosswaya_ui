@@ -1,0 +1,95 @@
+<script lang="ts">
+export interface TextareaProps {
+    id: string;
+    label: string;
+    modelValue?: string;
+    rows?: number;
+    placeholder?: string;
+    helper?: string;
+    error?: string;
+    disabled?: boolean;
+    required?: boolean;
+    maxLength?: number;
+}
+</script>
+<script setup lang="ts">
+import Label from './Label.vue'
+withDefaults(defineProps<TextareaProps>(), { modelValue: "", rows: 4 });
+defineEmits<{ "update:modelValue": [value: string] }>();
+</script>
+<template>
+    <div class="cw-textarea">
+        <Label :html-for="id" :required="required">{{ label }}</Label><textarea
+            :id="id"
+            :value="modelValue"
+            :rows="rows"
+            :placeholder="placeholder"
+            :disabled="disabled"
+            :required="required"
+            :maxlength="maxLength"
+            :aria-invalid="error ? 'true' : undefined"
+            :aria-describedby="
+                error ? `${id}-error` : helper ? `${id}-helper` : undefined
+            "
+            @input="
+                $emit(
+                    'update:modelValue',
+                    ($event.target as HTMLTextAreaElement).value,
+                )
+            "
+        />
+        <div class="cw-textarea-bottom">
+            <p v-if="error" :id="`${id}-error`" class="cw-error">{{ error }}</p>
+            <p v-else-if="helper" :id="`${id}-helper`">{{ helper }}</p>
+            <span v-if="maxLength"
+                >{{ modelValue.length }}/{{ maxLength }}</span
+            >
+        </div>
+    </div>
+</template>
+<style scoped>
+.cw-textarea {
+    display: grid;
+    gap: 8px;
+}
+.cw-textarea label {
+    font-size: 14px;
+    font-weight: 600;
+}
+.cw-textarea textarea {
+    width: 100%;
+    min-height: 100px;
+    padding: 12px 14px;
+    resize: vertical;
+    border: 1px solid var(--color-input-border);
+    border-radius: 12px;
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+    line-height: 1.5;
+}
+.cw-textarea textarea:hover,
+.cw-textarea textarea:focus {
+    border-color: var(--accent);
+}
+.cw-textarea textarea[aria-invalid="true"] {
+    border-color: var(--danger);
+}
+.cw-textarea textarea:disabled {
+    background: var(--subtle);
+    opacity: 0.65;
+}
+.cw-textarea-bottom {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--muted);
+    font-size: 12px;
+}
+.cw-textarea-bottom p {
+    margin: 0;
+}
+.cw-error {
+    color: var(--danger);
+}
+</style>

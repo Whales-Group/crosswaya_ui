@@ -8,35 +8,28 @@ export interface DialogProps {
 }
 </script>
 <script setup lang="ts">
-import { useId } from 'vue'
-import { useConfirmModal } from '../../composables/useConfirmModal'
+import { ref } from 'vue'
 import BaseButton from './Button.vue'
 import BaseBadge from './Badge.vue'
+import Modal from '../overlay/Modal.vue'
+
 const props = withDefaults(defineProps<DialogProps>(), { cancelLabel: 'Cancel' })
 const emit = defineEmits<{ confirm: []; cancel: [] }>()
-const titleId = useId()
-const descriptionId = useId()
-const { dialog, open, cancel, confirm, onClose } = useConfirmModal({ onConfirm: () => emit('confirm'), onCancel: () => emit('cancel') })
+const visible = ref(false)
+const dialog = ref<InstanceType<typeof Modal> | null>(null)
+function open() { visible.value = true }
+function cancel() { if (!visible.value) return; visible.value = false; emit('cancel') }
+function confirm() { if (!visible.value) return; visible.value = false; emit('confirm') }
 defineExpose({ open, close: cancel, dialog })
 </script>
 <template>
-  <dialog
-    ref="dialog"
-    :aria-labelledby="titleId"
-    :aria-describedby="descriptionId"
-    class="w-[min(100%-32px,480px)] rounded-lg border-0 bg-surface p-6 text-ink shadow-card backdrop:bg-ink/50"
-    @close="onClose"
-  >
-    <div class="flex items-center gap-2">
-      <BaseBadge status="Demo" />
-      <span class="text-xs text-muted">Simulation only</span>
-    </div>
-    <h2 :id="titleId" class="mt-4 text-lg font-semibold">{{ props.title }}</h2>
-    <p :id="descriptionId" class="mt-2 text-sm text-muted">{{ props.explanation }}</p>
-    <div v-if="$slots.default" class="mt-5"><slot /></div>
-    <div class="mt-6 flex justify-end gap-2">
+  <Modal ref="dialog" :open="visible" :title="props.title" :description="props.explanation" size="small" @update:open="value => { if (!value) cancel() }">
+    <div class="cw-legacy-dialog-badge"><BaseBadge status="Demo" /><span>Simulation only</span></div>
+    <slot />
+    <template #footer>
       <BaseButton data-cancel variant="secondary" @click="cancel">{{ props.cancelLabel }}</BaseButton>
       <BaseButton :variant="destructive ? 'destructive' : 'primary'" @click="confirm">{{ props.confirmLabel }}</BaseButton>
-    </div>
-  </dialog>
+    </template>
+  </Modal>
 </template>
+<style scoped>.cw-legacy-dialog-badge{display:flex;align-items:center;gap:8px;margin-bottom:12px;color:var(--muted);font-size:12px}</style>

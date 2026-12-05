@@ -79,3 +79,73 @@ checks that the tree is clean, updates the package version and lockfile, builds,
 commits the version bump, and creates a local `vX.Y.Z` tag. Push the branch and
 tag separately, then deliberately update each app's pinned Git reference.
 # crosswaya_ui
+
+## Components
+
+The package exports 43 additional controls alongside the original base and
+dashboard components. Import them directly from `crosswaya-ui`:
+
+- Buttons: `IconButton`, `ButtonGroup`, `ToggleButton`, `SplitButton`.
+- Fields: `Label`, `TextField`, `SearchField`, `PasswordField`, `Textarea`,
+  `NumberField`, `Checkbox`, `Radio`, `Switch`, `Slider`, `FieldGroup`,
+  `Select`, `MultiSelect`, `Combobox`, `OtpField`, `FileUpload`.
+- Overlays: `Popover`, `Modal`, `DropdownMenu`, `Drawer`, `BottomSheet`,
+  `AlertDialog`, `Tooltip`, `ContextMenu`.
+- Feedback: `ToastProvider`, `Alert`, `Banner`, `EmptyState`, `Skeleton`,
+  `Spinner`, `ProgressBar`.
+- Display, navigation and data: `Divider`, `Chip`, `Tag`, `Breadcrumbs`,
+  `Pagination`, `Accordion`, `Stepper`, `DataTable`.
+
+`Button` supports `appearance="filled|outline|soft|ghost|link"` and
+`variant="primary|secondary|tertiary|neutral|destructive|danger"`, plus icon,
+size, shape and loading props. Its enabled hover state highlights the border
+with the primary accent. Use `IconButton` with a required accessible `label`.
+
+Fields with a `label` prop render the shared `Label`. `Select` is a Crosswaya
+listbox with custom options and keyboard navigation; it does not use the
+operating system menu. `DropdownMenu` also renders `Label` when `showLabel` is
+true, including when the caller provides a custom trigger.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Button, Select, Modal } from 'crosswaya-ui'
+const region = ref<string | null>(null)
+const open = ref(false)
+</script>
+<template>
+  <Select id="region" v-model="region" label="Region"
+    :options="[{ value: 'ng', label: 'Nigeria' }, { value: 'gh', label: 'Ghana' }]" />
+  <Button appearance="outline" @click="open = true">Open details</Button>
+  <Modal v-model:open="open" title="Details" description="Review before saving">
+    <div style="min-height: 900px">Long form content</div>
+    <template #footer><Button @click="open = false">Save</Button></template>
+  </Modal>
+</template>
+```
+
+`Modal` uses a shared overlay stack for Escape, outside click, focus return,
+focus containment and body scroll lock. Its header and footer stay in place;
+only its body scrolls. `Drawer`, `BottomSheet` and the legacy `Dialog` use the
+same modal implementation. `Popover` provides the anchored overlay for select
+and dropdown controls.
+
+## Toasts
+
+Wrap a view in `ToastProvider` and call `useToast()` from a descendant. The
+provider accepts `position="top-right|top-center|bottom-right|bottom-center"`.
+On narrow screens, toasts move above the bottom safe area and fill the usable
+width. Up to three remain visible; replaced toasts animate out. Durations are
+optional, and the timer pauses on hover or keyboard focus. Use `Toast` directly
+with `v-model:open` for custom content, icon and action slots.
+
+```vue
+<script setup lang="ts">
+import { ToastProvider, useToast, Button } from 'crosswaya-ui'
+const toast = useToast() // call inside a component rendered by ToastProvider
+function saved() {
+  toast.show({ title: 'Saved', message: 'Your changes are ready.', tone: 'success', duration: 4500 })
+}
+</script>
+<template><Button @click="saved">Save</Button></template>
+```

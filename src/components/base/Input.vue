@@ -12,12 +12,13 @@ export interface InputProps {
 }
 </script>
 <script setup lang="ts">
+import Label from '../forms/Label.vue'
 withDefaults(defineProps<InputProps>(), { modelValue: '', type: 'text' })
 defineEmits<{ 'update:modelValue': [value: string] }>()
 </script>
 <template>
   <div class="flex flex-col gap-2">
-    <label :for="id" class="text-sm font-semibold text-ink">{{ label }}</label>
+    <Label :html-for="id">{{ label }}</Label>
     <input
       :id="id"
       :value="modelValue"
