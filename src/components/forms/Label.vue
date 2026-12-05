@@ -1,7 +1,7 @@
 <script lang="ts">export interface LabelProps { htmlFor: string; required?: boolean; optional?: boolean; hint?: string }</script>
 <script setup lang="ts">defineProps<LabelProps>()</script>
 <template>
-  <label :for="htmlFor" class="cw-label">
+  <label :for="htmlFor" class="cw-label" @click.prevent>
     <span><slot /></span>
     <span v-if="required" class="cw-label-required" aria-hidden="true">*</span>
     <span v-else-if="optional" class="cw-label-optional">Optional</span>

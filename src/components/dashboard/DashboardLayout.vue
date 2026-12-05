@@ -1,6 +1,9 @@
 <script lang="ts">
+import type { DashboardSidebarSection } from './DashboardSidebar.vue'
 export interface DashboardLayoutProps {
   accountName?: string
+  accountEmail?: string
+  sidebarSections?: DashboardSidebarSection[]
   accountInitials?: string
   summaryLabel?: string
   summaryValue?: string | null
@@ -12,6 +15,7 @@ export interface DashboardLayoutProps {
 <script lang="ts" setup>
 import { ref, useId } from 'vue'
 import { CrosswayaIcon } from '../../icons/CrosswayaIcon'
+import DashboardSidebar from './DashboardSidebar.vue'
 import { useDashboard } from '../../composables/dashboard'
 
 withDefaults(defineProps<DashboardLayoutProps>(), {
@@ -21,6 +25,7 @@ withDefaults(defineProps<DashboardLayoutProps>(), {
 
 const dashboard = useDashboard()
 const tabId = useId()
+const sidebarCompact = ref(false)
 const tabButtons = ref<HTMLButtonElement[]>([])
 
 function selectTab(index: number, focus = false) {
@@ -45,22 +50,7 @@ function onTabKeydown(event: KeyboardEvent, index: number) {
 <template>
   <a class="dashboard-skip" href="#crosswaya-dashboard-content">Skip to dashboard content</a>
   <div class="dashboard-shell">
-    <aside v-if="dashboard.destinations.length" class="dashboard-sidebar" :aria-label="`${title} navigation`">
-      <div class="dashboard-brand">{{ title }}</div>
-      <nav class="dashboard-side-links" :aria-label="`${title} sections`">
-        <button
-          v-for="destination in dashboard.destinations"
-          :key="destination.id"
-          type="button"
-          :aria-current="dashboard.activeDestination.value === destination.id ? 'page' : undefined"
-          @click="dashboard.navigate(destination.id)"
-        >
-          <component :is="CrosswayaIcon[destination.icon]" :size="20" />
-          <span>{{ destination.label }}</span>
-        </button>
-      </nav>
-      <slot name="sidebar" :dashboard="dashboard" />
-    </aside>
+    <DashboardSidebar v-if="dashboard.destinations.length" v-model:compact="sidebarCompact" class="dashboard-sidebar" :title="title" :account-name="accountName" :account-email="accountEmail" :account-initials="accountInitials" :sections="sidebarSections" :destinations="dashboard.destinations" :active-destination="dashboard.activeDestination.value" @navigate="dashboard.navigate"><template #bottom><slot name="sidebar" :dashboard="dashboard" /></template></DashboardSidebar>
 
     <div class="dashboard-main-wrap">
       <header class="dashboard-header">
@@ -191,11 +181,11 @@ function onTabKeydown(event: KeyboardEvent, index: number) {
 <style scoped>
 .dashboard-skip{position:absolute;left:12px;top:-100px;z-index:20;background:var(--surface);padding:10px;border-radius:12px}.dashboard-skip:focus{top:12px}
 .dashboard-shell{min-height:100dvh;background:var(--canvas);color:var(--ink);display:flex}
-.dashboard-sidebar{display:none;width:236px;flex:none;background:var(--color-sidebar);border-right:1px solid var(--line);padding:28px 16px}
-.dashboard-brand{font-size:20px;font-weight:700;padding:0 12px 28px}.dashboard-side-links{display:grid;gap:4px}.dashboard-side-links button{width:100%;display:flex;align-items:center;gap:12px;border:0;border-radius:12px;padding:12px;background:transparent;text-align:left;color:var(--muted);cursor:pointer}.dashboard-side-links button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:700}
+.dashboard-sidebar{display:none}
+
 .dashboard-main-wrap{min-width:0;flex:1}.dashboard-header,.dashboard-content{width:min(100%,960px);margin-inline:auto}.dashboard-header{display:flex;align-items:center;justify-content:space-between;padding:20px 16px 12px}.dashboard-account{display:flex;align-items:center;gap:12px}.dashboard-avatar{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:linear-gradient(120deg,var(--color-avatar-start),var(--color-avatar-middle) 62%,var(--color-avatar-end));color:var(--color-avatar-foreground);font-size:13px;font-weight:700}.dashboard-wordmark{font-weight:700;font-size:20px}.dashboard-account-name{font-size:14px;font-weight:600}.dashboard-header-actions{display:flex;gap:8px}.dashboard-icon-button{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer}
 .dashboard-content{display:grid;gap:16px;padding:0 16px 104px}.dashboard-summary,.dashboard-insight,.dashboard-panel>*{background:var(--surface);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow)}.dashboard-summary{position:relative;padding:20px}.dashboard-summary-top{display:flex;justify-content:space-between;align-items:center;padding-right:42px}.dashboard-eyebrow{font-size:12px;color:var(--muted)}.dashboard-trend{border-radius:999px;background:var(--mint);color:var(--mint-ink);font-size:12px;font-weight:600;padding:3px 8px}.dashboard-summary-value{font-size:clamp(26px,5vw,36px);font-weight:650;letter-spacing:-1.2px;line-height:1.2;margin:8px 0 16px;font-variant-numeric:tabular-nums}.dashboard-privacy{position:absolute;right:15px;top:15px;width:36px;height:36px;border:0;border-radius:50%;background:var(--subtle);display:grid;place-items:center;cursor:pointer}.dashboard-actions{display:flex;flex-wrap:wrap;gap:8px}.dashboard-actions button{display:flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--color-sidebar);color:var(--ink);cursor:pointer;font-size:14px}.dashboard-actions button:disabled{opacity:.5;cursor:wait}
 .dashboard-insight{padding:20px}.dashboard-tabs{display:flex;background:var(--subtle);border-radius:999px;padding:4px;gap:4px}.dashboard-tabs button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--muted);cursor:pointer}.dashboard-tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:var(--shadow)}.dashboard-panel{display:grid;gap:16px}.dashboard-panel[hidden]{display:none}.dashboard-panel>*{padding:20px}.dashboard-action-error{display:flex;align-items:center;gap:12px;padding:12px 16px;border:1px solid var(--danger);border-radius:12px;background:var(--danger-soft);color:var(--danger);font-size:14px}.dashboard-action-error button,.dashboard-close{margin-left:auto;border:0;background:transparent;cursor:pointer;color:inherit}.dashboard-utility-panel{position:relative;width:min(calc(100% - 32px),928px);margin:0 auto 16px;padding:16px 48px 16px 16px;background:var(--surface);border:1px solid var(--line);border-radius:16px}.dashboard-utility-panel p{margin:0}.dashboard-close{position:absolute;right:14px;top:14px}
 .dashboard-bottom-nav{position:fixed;z-index:10;bottom:0;left:0;right:0;display:flex;justify-content:space-around;gap:4px;padding:8px max(12px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));background:var(--surface);border-top:1px solid var(--line)}.dashboard-bottom-nav button{min-width:54px;min-height:44px;display:grid;justify-items:center;align-content:center;gap:2px;border:0;background:transparent;color:var(--muted);font-size:11px;cursor:pointer}.dashboard-bottom-nav button[aria-current="page"]{color:var(--accent);font-weight:700}
-@media(min-width:760px){.dashboard-sidebar{display:block}.dashboard-header{padding:32px 28px 16px}.dashboard-content{padding:0 28px 48px;gap:20px}.dashboard-bottom-nav{display:none}.dashboard-summary{padding:28px}.dashboard-insight{padding:24px}}
+@media(min-width:760px){.dashboard-sidebar{display:flex}.dashboard-header{padding:32px 28px 16px}.dashboard-content{padding:0 28px 48px;gap:20px}.dashboard-bottom-nav{display:none}.dashboard-summary{padding:28px}.dashboard-insight{padding:24px}}
 </style>

@@ -1,6 +1,6 @@
 <script lang="ts">
 export interface TabItem { id: string; label: string; badge?: string | number }
-export interface TabsProps { tabs: TabItem[]; modelValue: string; label: string; indicator?: 'pill' | 'line' | 'none' }
+export interface TabsProps { tabs: TabItem[]; modelValue: string; label: string; indicator?: 'pill' | 'line' | 'bold' | 'surface' }
 </script>
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, useId, ref, watch } from 'vue'
@@ -9,15 +9,15 @@ const emit = defineEmits<{ 'update:modelValue': [id: string] }>()
 const groupId = useId()
 const buttons = ref<HTMLButtonElement[]>([])
 const root = ref<HTMLElement | null>(null)
-const indicator = ref<HTMLElement | null>(null)
+const indicatorEl = ref<HTMLElement | null>(null)
 const indicatorReady = ref(false)
 let resizeObserver: ResizeObserver | undefined
 function positionIndicator() {
   const index = props.tabs.findIndex(tab => tab.id === props.modelValue)
   const button = buttons.value[index]
-  if (!button || !root.value || !indicator.value) return
-  indicator.value.style.left = `${button.offsetLeft}px`
-  indicator.value.style.width = `${button.offsetWidth}px`
+  if (!button || !root.value || !indicatorEl.value) return
+  indicatorEl.value.style.left = `${button.offsetLeft}px`
+  indicatorEl.value.style.width = `${button.offsetWidth}px`
 }
 watch(() => props.modelValue, async () => { await nextTick(); positionIndicator() })
 onMounted(async () => { await nextTick(); positionIndicator(); requestAnimationFrame(() => { indicatorReady.value = true }); if (typeof ResizeObserver !== 'undefined' && root.value) { resizeObserver = new ResizeObserver(positionIndicator); resizeObserver.observe(root.value) } })
@@ -42,7 +42,7 @@ function onKeydown(event: KeyboardEvent, index: number) {
 <template>
   <div>
     <div ref="root" role="tablist" :aria-label="label" class="cw-tabs-list" :class="[`cw-tabs-list--${indicator ?? 'pill'}`, { 'cw-tabs-list--ready': indicatorReady }]">
-      <span ref="indicator" class="cw-tabs-indicator" aria-hidden="true" />
+      <span ref="indicatorEl" class="cw-tabs-indicator" aria-hidden="true" />
       <button
         v-for="(tab, index) in tabs"
         :id="groupId + '-tab-' + tab.id"
@@ -70,4 +70,4 @@ function onKeydown(event: KeyboardEvent, index: number) {
     ><slot :name="tab.id" /></div>
   </div>
 </template>
-<style scoped>.cw-tabs-list{position:relative;isolation:isolate;display:flex;width:100%;align-items:center;gap:4px;padding:4px}.cw-tabs-list--pill{border-radius:999px;background:var(--subtle)}.cw-tabs-list--line{border-bottom:1px solid var(--line);padding-bottom:0}.cw-tabs-list--none .cw-tabs-indicator{display:none}.cw-tabs-indicator{opacity:0;position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:0;border-radius:999px;background:var(--surface);box-shadow:var(--shadow-card);transition:left .24s cubic-bezier(.2,.8,.2,1),width .18s ease}.cw-tabs-list--line .cw-tabs-indicator{top:auto;bottom:0;height:2px;border-radius:2px;background:var(--accent);box-shadow:none}.cw-tabs-list--ready .cw-tabs-indicator{opacity:1}.cw-tab-trigger{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0;transition:color .18s ease,font-weight .18s ease}.cw-tabs-list--line .cw-tab-trigger,.cw-tabs-list--none .cw-tab-trigger{border-radius:8px 8px 0 0}.cw-tab-trigger--active{color:var(--ink)}.cw-tabs-list--line .cw-tab-trigger--active{color:var(--accent)}.cw-tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;line-height:1;font-weight:700}.cw-tabs-list--line .cw-tab-badge{background:var(--subtle);color:var(--muted)}@media(prefers-reduced-motion:reduce){.cw-tabs-indicator,.cw-tab-trigger{transition:none}}</style>
+<style scoped>.cw-tabs-list{position:relative;isolation:isolate;display:flex;width:100%;align-items:center;gap:4px;padding:4px}.cw-tabs-list--pill{border-radius:999px;background:var(--subtle)}.cw-tabs-list--surface{border:1px solid var(--line);border-radius:16px;background:var(--surface)}.cw-tabs-list--surface .cw-tabs-indicator{border-radius:12px;background:var(--accent-soft);box-shadow:none}.cw-tabs-list--surface .cw-tab-trigger{border-radius:12px}.cw-tabs-list--line{border-bottom:1px solid var(--line);padding-bottom:0}.cw-tabs-list--bold .cw-tabs-indicator{display:none}.cw-tabs-indicator{opacity:0;position:absolute;z-index:0;left:4px;top:4px;bottom:4px;width:0;border-radius:999px;background:var(--surface);box-shadow:var(--shadow-card);transition:left .24s cubic-bezier(.2,.8,.2,1),width .18s ease}.cw-tabs-list--line .cw-tabs-indicator{top:auto;bottom:0;height:2px;border-radius:2px;background:var(--accent);box-shadow:none}.cw-tabs-list--ready .cw-tabs-indicator{opacity:1}.cw-tab-trigger{position:relative;z-index:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0;transition:color .18s ease,font-weight .18s ease}.cw-tabs-list--line .cw-tab-trigger,.cw-tabs-list--bold .cw-tab-trigger{border-radius:8px 8px 0 0}.cw-tab-trigger--active{color:var(--ink)}.cw-tabs-list--line .cw-tab-trigger--active,.cw-tabs-list--surface .cw-tab-trigger--active{color:var(--accent)}.cw-tabs-list--bold .cw-tab-trigger--active{font-weight:700}.cw-tab-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-size:11px;line-height:1;font-weight:700}.cw-tabs-list--line .cw-tab-badge{background:var(--subtle);color:var(--muted)}@media(prefers-reduced-motion:reduce){.cw-tabs-indicator,.cw-tab-trigger{transition:none}}</style>

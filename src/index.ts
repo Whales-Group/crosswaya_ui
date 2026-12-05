@@ -4,6 +4,8 @@ export { CrosswayaIcon } from './icons/CrosswayaIcon'
 export type { CrosswayaIconName, CrosswayaIconProps } from './icons/CrosswayaIcon'
 export { default as DashboardProvider } from './components/dashboard/DashboardProvider.vue'
 export { default as DashboardLayout } from './components/dashboard/DashboardLayout.vue'
+export { default as DashboardSidebar } from './components/dashboard/DashboardSidebar.vue'
+export type { DashboardSidebarProps, DashboardSidebarSection } from './components/dashboard/DashboardSidebar.vue'
 export type { DashboardLayoutProps } from './components/dashboard/DashboardLayout.vue'
 export {
   createDashboardController, provideDashboard, useDashboard,
