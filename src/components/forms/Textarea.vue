@@ -68,17 +68,29 @@ defineEmits<{ "update:modelValue": [value: string] }>();
     color: var(--ink);
     font: inherit;
     line-height: 1.5;
+    transition: border-color .16s ease, box-shadow .16s ease;
 }
 .cw-textarea textarea:hover,
-.cw-textarea textarea:focus {
+.cw-textarea textarea:focus-visible {
     border-color: var(--accent);
+}
+.cw-textarea textarea:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+    outline: none;
 }
 .cw-textarea textarea[aria-invalid="true"] {
     border-color: var(--danger);
 }
+.cw-textarea textarea[aria-invalid="true"]:focus-visible {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent);
+}
+.cw-textarea textarea::placeholder {
+    color: var(--muted);
+}
 .cw-textarea textarea:disabled {
     background: var(--subtle);
     opacity: 0.65;
+    cursor: not-allowed;
 }
 .cw-textarea-bottom {
     display: flex;
@@ -89,6 +101,9 @@ defineEmits<{ "update:modelValue": [value: string] }>();
 }
 .cw-textarea-bottom p {
     margin: 0;
+}
+.cw-textarea-bottom span {
+    margin-left: auto;
 }
 .cw-error {
     color: var(--danger);

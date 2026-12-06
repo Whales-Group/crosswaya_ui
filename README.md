@@ -1,23 +1,257 @@
 # Crosswaya UI
 
-The canonical Vue 3 component library for Crosswaya's separate web applications.
+The shared Vue 3 component library for Crosswaya applications. Components,
+icons, dashboard helpers, overlays, and form controls are exported from the
+`crosswaya-ui` package.
 
-Import components and composables from `crosswaya-ui`, and import
-`crosswaya-ui/tokens.css` in each application's entry stylesheet. The CSS
-contains the Guide tokens and the utility styles used by the components.
+## Install
 
-The package is built in Vite library mode and emits ES modules and TypeScript
-declarations. `npm run build` verifies both outputs. Release tags use
-semantic versions; consumers should pin a tag and update deliberately.
+Install the package in a Vue 3 application:
+
+```sh
+npm install crosswaya-ui
+```
+
+For an application consuming the repository package before its npm release,
+use the required Git tag or local package source configured by that app.
+
+## Add the styles
+
+Import the package theme before Tailwind and the package stylesheet from the
+application's global stylesheet. `theme.css` exposes the design tokens to the
+consumer's Tailwind compiler so it can generate utilities for app-owned markup;
+`style.css` provides the runtime token values, library utilities, and component
+styles. `tokens.css` remains an alias for the complete package stylesheet.
+
+```css
+/* src/style.css */
+@import "crosswaya-ui/theme.css";
+@import "crosswaya-ui/style.css";
+@import "tailwindcss";
+```
+
+Import the app stylesheet from its entry point:
+
+```ts
+// src/main.ts
+import './style.css'
+```
+
+The app can use Tailwind alongside Crosswaya UI. Its Tailwind setup should
+include the app's own source files as usual; the library stylesheet already
+contains the generated utilities required by Crosswaya UI components.
+
+## Use components
+
+Import only the components a view needs. Form fields use `v-model`; pass a
+stable `id` and a visible `label` for each field.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Button, Combobox, FileUpload, Select, TextField } from 'crosswaya-ui'
+
+const name = ref('')
+const region = ref<string | null>(null)
+const city = ref<string | null>(null)
+const regions = [
+  { value: 'ng', label: 'Nigeria' },
+  { value: 'gh', label: 'Ghana' },
+]
+const cities = [
+  { value: 'lagos', label: 'Lagos' },
+  { value: 'accra', label: 'Accra' },
+]
+function save() {
+  // Validate and submit the form with your application's API.
+}
+</script>
+
+<template>
+  <form @submit.prevent="save">
+    <TextField id="name" v-model="name" label="Name" autocomplete="name" />
+    <Select id="region" v-model="region" label="Region" :options="regions" />
+    <Combobox id="city" v-model="city" label="City" :options="cities" />
+    <FileUpload id="documents" label="Supporting documents" accept=".pdf" />
+    <Button type="submit">Continue</Button>
+  </form>
+</template>
+```
+
+`save` is the application's submit handler. Add `error`, `helper`, `disabled`,
+or `required` props to supported fields when the form state calls for them.
+`Select` and `Combobox` take options shaped as `{ value, label }`; options can
+also include `disabled` and `description`.
+
+## Buttons
+
+`Button` defaults to a filled primary action. Change its appearance or tone
+with props; `IconButton` is intended for icon-only actions and requires a
+visible accessible label through its `label` prop.
+
+```vue
+<script setup lang="ts">
+import { Button, IconButton } from 'crosswaya-ui'
+</script>
+<template>
+  <Button>Save</Button>
+  <Button appearance="outline" variant="neutral">Cancel</Button>
+  <Button appearance="soft" :loading="saving">Saving</Button>
+  <IconButton icon="Bell" label="Notifications" />
+</template>
+```
+
+`Button` appearances are `filled`, `outline`, `soft`, `ghost`, and `link`;
+variants are `primary`, `secondary`, `tertiary`, `neutral`, `destructive`, and
+`danger`. It also accepts `size`, `shape`, `icon`, `iconPosition`, `iconOnly`,
+`fullWidth`, `disabled`, and `loading` props.
+
+## Overlays and notifications
+
+Use `v-model:open` for controlled overlays. Put persistent actions in the
+footer slot so they remain visible while long modal content scrolls.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { Button, Modal } from 'crosswaya-ui'
+const open = ref(false)
+</script>
+<template>
+  <Button @click="open = true">View details</Button>
+  <Modal v-model:open="open" title="Details" description="Review the record">
+    <p>Modal content goes here.</p>
+    <template #footer>
+      <Button appearance="outline" variant="neutral" @click="open = false">Close</Button>
+      <Button @click="open = false">Done</Button>
+    </template>
+  </Modal>
+</template>
+```
+
+For toast messages, place `ToastProvider` above the view that uses
+`useToast()`. Call the composable from a descendant of that provider.
+
+```vue
+<script setup lang="ts">
+import { Button, ToastProvider, useToast } from 'crosswaya-ui'
+const toast = useToast()
+</script>
+<template>
+  <ToastProvider>
+    <Button @click="toast.show({ title: 'Saved', tone: 'success' })">Save</Button>
+  </ToastProvider>
+</template>
+```
+
+In practice, put the provider around the relevant application subtree and call
+`useToast()` inside a child component rendered under it.
+
+## Available exports
+
+- Base: `Button`, `Input`, `Card`, `Badge`, `Tabs`, `Dialog`, `Toast`, `Avatar`.
+- Buttons and controls: `IconButton`, `ButtonGroup`, `ToggleButton`,
+  `SplitButton`, `SegmentedControl`.
+- Forms: `Label`, `TextField`, `SearchField`, `PasswordField`, `Textarea`,
+  `NumberField`, `Checkbox`, `Radio`, `Switch`, `Slider`, `FieldGroup`,
+  `Select`, `MultiSelect`, `Combobox`, `OtpField`, `FileUpload`.
+- Overlays: `Popover`, `Modal`, `DropdownMenu`, `Drawer`, `BottomSheet`,
+  `AlertDialog`, `Tooltip`, `ContextMenu`.
+- Feedback: `ToastProvider`, `Alert`, `Banner`, `EmptyState`, `Skeleton`,
+  `Spinner`, `ProgressBar`.
+- Display, navigation and data: `Divider`, `Chip`, `Tag`, `Breadcrumbs`,
+  `Pagination`, `Accordion`, `Stepper`, `DataTable`.
+- Icons: `CrosswayaIcon`.
+- Dashboard: `DashboardProvider`, `DashboardLayout`, `DashboardSidebar`,
+  `createDashboardController`, and the `useDashboard*` composables.
+
+## Build and package verification
+
+From this directory, run:
+
+```sh
+npm run build
+npm run verify:package
+```
+
+The build checks TypeScript and produces ES modules, declarations, and the
+production stylesheet under `dist/`. Package verification also checks that
+the npm tarball contains the required outputs. Consumer apps should install a
+published version deliberately and import `crosswaya-ui/style.css` as shown
+above.
+
+## Test the library locally
+
+### Run the web gallery
+
+From `crosswaya_web/`, run:
+
+```sh
+npm run dev
+```
+
+Without a local `.env` file, the gallery uses the installed `crosswaya-ui`
+npm package. This workspace's ignored `.env` opts into the local UI checkout
+for development. `npm run build` always uses the npm package.
+
+### Configure a local checkout
+
+Create an ignored `.env` in the consumer app directory with both values:
+
+```dotenv
+ENV=development
+LOCAL_UI_PATH=/absolute/path/to/crosswaya_ui
+```
+
+Vite then aliases `crosswaya-ui` and its CSS to that checkout for the dev
+server only. It does not change the app dependency or lockfile. Remove or
+rename `.env` to use the installed package in dev. Local source mode is
+intended for visual iteration; run `npm run verify:package` here to type-check
+and package-build the library itself.
+
+For another Vite app, use the same pattern: read `process.env.ENV` and
+`process.env.LOCAL_UI_PATH` in `vite.config.ts`; add source aliases only when
+`ENV === 'development'`; resolve the supplied path; and add the local source
+to Vite's `server.fs.allow`. Throw a clear error if the path is missing or
+does not contain `src/index.ts`. Never enable those aliases during `vite
+build`.
+
+### Verify the installed package
+
+In `crosswaya_ui/` run:
+
+```sh
+npm run verify:package
+```
+
+In `crosswaya_web/`, run `npm run dev` to preview the npm package in the
+browser and `npm run build` to verify the consumer production build. To test
+an unpublished package artifact, run `npm pack` here and install the resulting
+`.tgz` in a separate test app.
+
+## Release and deploy
+
+Crosswaya UI is a library, so deployment means publishing a version and
+updating consumer applications. Increase `version` in `package.json`, verify
+the package, commit the reviewed changes, and create a matching version tag.
+After release and npm authentication, publish with:
+
+```sh
+npm whoami
+npm run verify:package
+npm publish --access public
+```
+
+The `prepublishOnly` script verifies the build and npm tarball again.
+Consumers should update to the published npm version, reinstall dependencies,
+and run their production build. Publishing a version to npm is a public,
+non-reversible release action.
 
 ## Icons
 
-`CrosswayaIcon` is the only icon registry for Vue apps. It contains the 2,176
-local Lucide 1.87.0 geometries embedded in the Crosswaya interactive design
-system. Names use PascalCase and the source geometry/license are kept in
-`src/icons/`. `crosswaya_mobile` carries the same geometries as native SVG
-assets with Dart lower camel case names; its dashboard remains independent.
-Each Vue member is a component:
+`CrosswayaIcon` is the icon registry for Vue apps. Names use PascalCase. Give
+an icon a `label` when it conveys meaning by itself; decorative icons are
+hidden from assistive technology, so label the enclosing button instead.
 
 ```vue
 <script setup lang="ts">
@@ -29,29 +263,22 @@ import { CrosswayaIcon } from 'crosswaya-ui'
 </template>
 ```
 
-Provide `label` when an icon itself conveys meaning. Decorative icons are
-hidden from assistive technology; label the enclosing button instead.
-
 ## Dashboard
 
-`DashboardLayout` follows the mobile reference's order: account header,
-summary, quick actions, insight, tabs, then content. It adapts to a sidebar on
-larger screens. The provider owns navigation, active tab, privacy, search,
-notifications, action loading and errors. Inner components can access these
-through `useDashboard()` or narrower hooks.
+`DashboardLayout` adapts from a mobile account header to a larger-screen
+sidebar. `DashboardProvider` shares navigation, active tab, privacy, search,
+notifications, and action state with its descendants. Create a controller
+with real application handlers:
 
 ```vue
 <script setup lang="ts">
-import {
-  createDashboardController, DashboardLayout, DashboardProvider,
-} from 'crosswaya-ui'
-
+import { createDashboardController, DashboardLayout, DashboardProvider } from 'crosswaya-ui'
 const dashboard = createDashboardController({
   destinations: [{ id: 'home', label: 'Home', icon: 'House' }],
   tabs: [{ id: 'transactions', label: 'Transactions' }],
   actions: [{ id: 'send', label: 'Send', icon: 'Send' }],
-  onNavigate: async id => { /* route to a real destination */ },
-  onAction: async id => { /* invoke the reviewed feature flow */ },
+  onNavigate: async id => { /* connect to your router */ },
+  onAction: async id => { /* connect to your application flow */ },
 })
 </script>
 <template>
@@ -63,89 +290,5 @@ const dashboard = createDashboardController({
 </template>
 ```
 
-The layout displays “Unavailable” when a summary value is absent. It never
-invents a balance. Actions with no handler report an unavailable state. Failed
-actions remain failed and are never retried by the controller; callers must
-resolve uncertain financial outcomes using their backend contract.
-
-`v0.1.0` is the first package snapshot on the GitHub remote. Each app pins a
-release tag for installs and production builds. During `vite` development,
-the apps resolve this sibling repository's `src/` directly when it exists,
-so component and token changes appear without a package reinstall.
-
-For a release, commit component changes first, then run `npm run prep` for a
-patch version or `npm run prep -- 0.2.0` for an explicit version. The command
-checks that the tree is clean, updates the package version and lockfile, builds,
-commits the version bump, and creates a local `vX.Y.Z` tag. Push the branch and
-tag separately, then deliberately update each app's pinned Git reference.
-# crosswaya_ui
-
-## Components
-
-The package exports 43 additional controls alongside the original base and
-dashboard components. Import them directly from `crosswaya-ui`:
-
-- Buttons: `IconButton`, `ButtonGroup`, `ToggleButton`, `SplitButton`.
-- Fields: `Label`, `TextField`, `SearchField`, `PasswordField`, `Textarea`,
-  `NumberField`, `Checkbox`, `Radio`, `Switch`, `Slider`, `FieldGroup`,
-  `Select`, `MultiSelect`, `Combobox`, `OtpField`, `FileUpload`.
-- Overlays: `Popover`, `Modal`, `DropdownMenu`, `Drawer`, `BottomSheet`,
-  `AlertDialog`, `Tooltip`, `ContextMenu`.
-- Feedback: `ToastProvider`, `Alert`, `Banner`, `EmptyState`, `Skeleton`,
-  `Spinner`, `ProgressBar`.
-- Display, navigation and data: `Divider`, `Chip`, `Tag`, `Breadcrumbs`,
-  `Pagination`, `Accordion`, `Stepper`, `DataTable`.
-
-`Button` supports `appearance="filled|outline|soft|ghost|link"` and
-`variant="primary|secondary|tertiary|neutral|destructive|danger"`, plus icon,
-size, shape and loading props. Its enabled hover state highlights the border
-with the primary accent. Use `IconButton` with a required accessible `label`.
-
-Fields with a `label` prop render the shared `Label`. `Select` is a Crosswaya
-listbox with custom options and keyboard navigation; it does not use the
-operating system menu. `DropdownMenu` also renders `Label` when `showLabel` is
-true, including when the caller provides a custom trigger.
-
-```vue
-<script setup lang="ts">
-import { ref } from 'vue'
-import { Button, Select, Modal } from 'crosswaya-ui'
-const region = ref<string | null>(null)
-const open = ref(false)
-</script>
-<template>
-  <Select id="region" v-model="region" label="Region"
-    :options="[{ value: 'ng', label: 'Nigeria' }, { value: 'gh', label: 'Ghana' }]" />
-  <Button appearance="outline" @click="open = true">Open details</Button>
-  <Modal v-model:open="open" title="Details" description="Review before saving">
-    <div style="min-height: 900px">Long form content</div>
-    <template #footer><Button @click="open = false">Save</Button></template>
-  </Modal>
-</template>
-```
-
-`Modal` uses a shared overlay stack for Escape, outside click, focus return,
-focus containment and body scroll lock. Its header and footer stay in place;
-only its body scrolls. `Drawer`, `BottomSheet` and the legacy `Dialog` use the
-same modal implementation. `Popover` provides the anchored overlay for select
-and dropdown controls.
-
-## Toasts
-
-Wrap a view in `ToastProvider` and call `useToast()` from a descendant. The
-provider accepts `position="top-right|top-center|bottom-right|bottom-center"`.
-On narrow screens, toasts move above the bottom safe area and fill the usable
-width. Up to three remain visible; replaced toasts animate out. Durations are
-optional, and the timer pauses on hover or keyboard focus. Use `Toast` directly
-with `v-model:open` for custom content, icon and action slots.
-
-```vue
-<script setup lang="ts">
-import { ToastProvider, useToast, Button } from 'crosswaya-ui'
-const toast = useToast() // call inside a component rendered by ToastProvider
-function saved() {
-  toast.show({ title: 'Saved', message: 'Your changes are ready.', tone: 'success', duration: 4500 })
-}
-</script>
-<template><Button @click="saved">Save</Button></template>
-```
+An absent summary value is displayed as unavailable. Wire actions and
+navigation to application behavior rather than leaving demo handlers in place.

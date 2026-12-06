@@ -100,6 +100,9 @@ function adjust(direction: number) {
 .cw-number-wrap:focus-within {
     border-color: var(--accent);
 }
+.cw-number-wrap:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
 .cw-number-wrap input {
     flex: 1;
     min-width: 0;

@@ -1,5 +1,3 @@
-import './tokens.css'
-
 export { CrosswayaIcon } from './icons/CrosswayaIcon'
 export type { CrosswayaIconName, CrosswayaIconProps } from './icons/CrosswayaIcon'
 export { default as DashboardProvider } from './components/dashboard/DashboardProvider.vue'

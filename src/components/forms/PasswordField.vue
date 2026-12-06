@@ -84,8 +84,14 @@ const visible = ref(false);
 .cw-password-wrap:hover {
     border-color: var(--accent);
 }
+.cw-password-wrap:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
+}
 .cw-password-wrap--error {
     border-color: var(--danger);
+}
+.cw-password-wrap--error:focus-within {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent);
 }
 .cw-password-wrap input {
     min-width: 0;
