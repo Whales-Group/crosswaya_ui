@@ -1,26 +1,4 @@
-@import "tailwindcss";
-@source "./components";
-
-@theme {
-  --color-canvas: #F5F5F5; --color-surface: #FFFFFF; --color-subtle: #EFEFEF;
-  --color-ink: #242426; --color-muted: #68686F; --color-line: #E5E5E8;
-  --color-accent: #6953A5; --color-accent-soft: #F0EDF7;
-  --color-mint: #CDF4EB; --color-mint-ink: #215C50;
-  --color-blue: #E5F4FC; --color-blue-ink: #285F78;
-  --color-danger: #A53545; --color-danger-soft: #FCECEE; --color-pink: #F2A0AE;
-  --color-input-border: #C9C9CF; --color-sidebar: #F9F9F9;
-  --color-preview: #EFEFF0; --color-table-header: #F8F8F8;
-  --color-accent-hover: #57428D; --color-neutral-hover: #E5E5E9;
-  --color-avatar-foreground: #3E2946; --color-avatar-start: #F6969B;
-  --color-avatar-middle: #D3A4D9; --color-avatar-end: #A9A2E7;
-  --color-ai-start: #FCE8E9; --color-ai-end: #EAE6FF;
-  --spacing-1: 4px; --spacing-2: 8px; --spacing-3: 12px; --spacing-4: 16px;
-  --spacing-5: 24px; --spacing-6: 32px; --spacing-7: 48px; --spacing-8: 64px;
-  --radius-sm: 12px; --radius-md: 20px; --radius-lg: 28px; --radius-pill: 999px;
-  --text-xs: 12px; --text-sm: 14px; --text-md: 16px; --text-lg: 20px;
-  --text-xl: 28px; --text-display: 44px;
-  --shadow-card: 0 8px 28px #24242606;
-}
+@import "./theme.css";
 
 :root {
   --canvas: var(--color-canvas); --surface: var(--color-surface);

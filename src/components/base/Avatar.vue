@@ -2,7 +2,7 @@
 export interface AvatarProps { variant?: 'person' | 'team' | 'ai'; initials?: string; label: string }
 </script>
 <script setup lang="ts">
-import { PhSparkle } from '@phosphor-icons/vue'
+import { CrosswayaIcon } from '../../icons/CrosswayaIcon'
 withDefaults(defineProps<AvatarProps>(), { variant: 'person' })
 </script>
 <template>
@@ -14,7 +14,7 @@ withDefaults(defineProps<AvatarProps>(), { variant: 'person' })
       :aria-label="variant === 'ai' ? undefined : label"
       :role="variant === 'ai' ? undefined : 'img'"
     >
-      <PhSparkle v-if="variant === 'ai'" :size="22" weight="regular" aria-hidden="true" />
+      <CrosswayaIcon.Sparkles v-if="variant === 'ai'" :size="22" aria-hidden="true" />
       <template v-else>{{ initials }}</template>
     </span>
     <span v-if="variant === 'ai'" class="text-sm font-semibold text-ink">{{ label }}</span>

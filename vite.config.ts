@@ -5,14 +5,18 @@ import tailwindcss from '@tailwindcss/vite'
 export default defineConfig({
   plugins: [vue(), tailwindcss()],
   build: {
+    cssCodeSplit: false,
     lib: {
-      entry: 'src/index.ts',
+      entry: {
+        index: 'src/index.ts',
+        components: 'src/components.ts',
+      },
       formats: ['es'],
       fileName: () => 'index.js',
-      cssFileName: 'tokens',
+      cssFileName: 'index',
     },
     rollupOptions: {
-      external: ['vue', '@phosphor-icons/vue'],
+      external: ['vue'],
     },
   },
 })

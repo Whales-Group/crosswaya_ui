@@ -1,0 +1,4 @@
+<script lang="ts">export interface DividerProps { label?: string; vertical?: boolean }</script>
+<script setup lang="ts">defineProps<DividerProps>()</script>
+<template><div v-if="label" class="cw-divider cw-divider--label" role="separator"><span>{{ label }}</span></div><span v-else class="cw-divider" :class="{ 'cw-divider--vertical': vertical }" role="separator" :aria-orientation="vertical ? 'vertical' : 'horizontal'" /></template>
+<style scoped>.cw-divider{display:block;width:100%;height:1px;background:var(--line)}.cw-divider--vertical{align-self:stretch;width:1px;height:auto}.cw-divider--label{display:flex;align-items:center;gap:12px;height:auto;background:transparent;color:var(--muted);font-size:12px}.cw-divider--label:before,.cw-divider--label:after{content:'';height:1px;flex:1;background:var(--line)}</style>
