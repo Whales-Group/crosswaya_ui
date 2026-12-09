@@ -7,6 +7,10 @@ export interface ModalProps {
   size?: 'small' | 'medium' | 'large'
   dismissible?: boolean
   closeLabel?: string
+  panelClass?: string
+  headerClass?: string
+  bodyClass?: string
+  footerClass?: string
 }
 </script>
 
@@ -41,15 +45,15 @@ defineExpose({ close, panel })
       <section
         ref="panel"
         class="cw-modal-panel"
-        :class="[`cw-modal-panel--${placement}`, `cw-modal-panel--${size}`]"
+        :class="[`cw-modal-panel--${placement}`, `cw-modal-panel--${size}`, panelClass]"
         role="dialog"
         aria-modal="true"
         :aria-labelledby="titleId"
         :aria-describedby="description ? descriptionId : undefined"
         tabindex="-1"
       >
-        <header class="cw-modal-header">
-          <slot name="header" :close="close">
+        <header class="cw-modal-header" :class="headerClass">
+          <slot name="header" :close="close" :title-id="titleId" :description-id="descriptionId">
             <div class="cw-modal-heading">
               <h2 :id="titleId">{{ title }}</h2>
               <p v-if="description" :id="descriptionId">{{ description }}</p>
@@ -59,8 +63,8 @@ defineExpose({ close, panel })
             <CrosswayaIcon.X :size="20" />
           </button>
         </header>
-        <div class="cw-modal-body"><slot :close="close" /></div>
-        <footer v-if="$slots.footer" class="cw-modal-footer"><slot name="footer" :close="close" /></footer>
+        <div class="cw-modal-body" :class="bodyClass"><slot :close="close" /></div>
+        <footer v-if="$slots.footer" class="cw-modal-footer" :class="footerClass"><slot name="footer" :close="close" /></footer>
       </section>
     </div>
   </Teleport>

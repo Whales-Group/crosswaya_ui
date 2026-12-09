@@ -1,10 +1,33 @@
 import { inject, provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
+import type { Component } from 'vue'
 import type { CrosswayaIconName } from '../icons/CrosswayaIcon'
 
-export interface DashboardDestination {
+interface DashboardDestinationBase {
   id: string
   label: string
   icon: CrosswayaIconName
+  section?: string
+  sectionCollapsible?: boolean
+  sectionDividerBefore?: boolean
+  badge?: string | number
+}
+
+export interface DashboardPageDestination extends DashboardDestinationBase {
+  kind?: 'page'
+  component?: Component
+}
+
+export interface DashboardActionDestination extends DashboardDestinationBase {
+  kind: 'action'
+  action: () => void | Promise<void>
+}
+
+export type DashboardDestination = DashboardPageDestination | DashboardActionDestination
+
+export interface DashboardSidebarItemSlotProps {
+  item: DashboardDestination
+  active: boolean
+  navigate: () => void
 }
 
 export interface DashboardAction {
@@ -43,6 +66,7 @@ export interface DashboardController {
   searchOpen: Readonly<Ref<boolean>>
   notificationsOpen: Readonly<Ref<boolean>>
   navigate: (id: string) => Promise<boolean>
+  setActiveDestination: (id: string) => boolean
   selectTab: (id: string) => void
   setBalancesHidden: (hidden: boolean) => void
   runAction: (id: string) => Promise<boolean>
@@ -65,11 +89,23 @@ export function createDashboardController(options: DashboardControllerOptions = 
   const searchOpen = ref(false)
   const notificationsOpen = ref(false)
 
+  function setActiveDestination(id: string): boolean {
+    const destination = destinations.find(item => item.id === id)
+    if (!destination || destination.kind === 'action') return false
+    activeDestination.value = id
+    return true
+  }
+
   async function navigate(id: string): Promise<boolean> {
-    if (!destinations.some(destination => destination.id === id)) return false
+    const destination = destinations.find(item => item.id === id)
+    if (!destination) return false
     try {
+      if (destination.kind === 'action') {
+        await destination.action()
+        return true
+      }
       await options.onNavigate?.(id)
-      activeDestination.value = id
+      setActiveDestination(id)
       return true
     } catch (error) {
       actionError.value = error
@@ -131,7 +167,7 @@ export function createDashboardController(options: DashboardControllerOptions = 
     actionError: readonly(actionError),
     searchOpen: readonly(searchOpen),
     notificationsOpen: readonly(notificationsOpen),
-    navigate, selectTab,
+    navigate, setActiveDestination, selectTab,
     setBalancesHidden: hidden => { balancesHidden.value = hidden },
     runAction, openSearch,
     closeSearch: () => { searchOpen.value = false },
@@ -155,8 +191,8 @@ export function useDashboard(): DashboardController {
 }
 
 export function useDashboardNavigation() {
-  const { destinations, activeDestination, navigate } = useDashboard()
-  return { destinations, activeDestination, navigate }
+  const { destinations, activeDestination, navigate, setActiveDestination } = useDashboard()
+  return { destinations, activeDestination, navigate, setActiveDestination }
 }
 
 export function useDashboardTabs() {

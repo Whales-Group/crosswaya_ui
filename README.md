@@ -153,7 +153,7 @@ In practice, put the provider around the relevant application subtree and call
 - Buttons and controls: `IconButton`, `ButtonGroup`, `ToggleButton`,
   `SplitButton`, `SegmentedControl`.
 - Forms: `Label`, `TextField`, `SearchField`, `PasswordField`, `Textarea`,
-  `NumberField`, `Checkbox`, `Radio`, `Switch`, `Slider`, `FieldGroup`,
+  `NumberField`, `Calendar`, `DatePicker`, `TimePicker`, `DateTimePicker`, `Checkbox`, `Radio`, `Switch`, `Slider`, `FieldGroup`,
   `Select`, `MultiSelect`, `Combobox`, `OtpField`, `FileUpload`.
 - Overlays: `Popover`, `Modal`, `DropdownMenu`, `Drawer`, `BottomSheet`,
   `AlertDialog`, `Tooltip`, `ContextMenu`.
@@ -164,6 +164,92 @@ In practice, put the provider around the relevant application subtree and call
 - Icons: `CrosswayaIcon`.
 - Dashboard: `DashboardProvider`, `DashboardLayout`, `DashboardSidebar`,
   `createDashboardController`, and the `useDashboard*` composables.
+
+`Calendar`, `DatePicker`, and `TimePicker` work independently. `Calendar`
+supports `single`, `range`, and `multiple` selection, plus day, month, and year
+views. `DatePicker` wraps it in a `Popover`; `TimePicker` provides its own
+Crosswaya-styled hour and minute picker, with optional 12- or 24-hour display.
+It offers every minute by default. Set `step` in seconds for coarser choices;
+`DateTimePicker.minuteStep` takes minutes and also defaults to 1. Date values
+use `YYYY-MM-DD`, time values use `HH:mm`, and a range uses `[startDate,
+endDate]` where either endpoint can be `null` while selecting.
+
+`DateTimePicker` combines the shared `Calendar`, `TimePicker`, and `Popover`.
+Its `v-model` is a local date-time string in `YYYY-MM-DDTHH:mm` form; it does
+not convert the value to UTC.
+
+`Avatar` accepts an image `src`, accessible `label`, and optional `initials`.
+When the image URL is absent or fails to load, it displays the initials; when
+initials are omitted, it derives them from the label. Use `size` to set the
+avatar diameter in pixels.
+
+```vue
+<script setup lang="ts">
+import { Avatar } from 'crosswaya-ui'
+</script>
+
+<template>
+  <Avatar :src="admin.avatarUrl" :initials="admin.initials" :label="admin.displayName" :size="40" />
+</template>
+```
+
+For account menus, `DropdownMenuItem.separatorBefore` inserts a horizontal
+separator before an item, and `destructive` gives destructive actions the
+danger color treatment.
+
+`CommandSearch` opens with `⌘F` on Apple platforms and `Ctrl+F` elsewhere. It
+groups searchable items into modules, functions, and views, supports quick
+access items, and emits the selected item so the host app can navigate or run
+an action. The host supplies the items and controls the open state with
+`v-model:open`.
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { CommandSearch, type CommandSearchItem } from 'crosswaya-ui'
+
+const open = ref(false)
+const items: CommandSearchItem[] = [
+  { id: 'customers', label: 'Customers', category: 'module', description: 'Search customer records', quickAccess: true },
+]
+</script>
+
+<template>
+  <CommandSearch v-model:open="open" :items="items" @select="item => navigate(item.id)" />
+</template>
+```
+
+```vue
+<script setup lang="ts">
+import { ref } from 'vue'
+import { DatePicker, DateTimePicker, TimePicker } from 'crosswaya-ui'
+
+const transferAt = ref<string | null>(null)
+const settlementRange = ref<[string | null, string | null]>([null, null])
+const reminderTime = ref<string | null>('09:30')
+</script>
+
+<template>
+  <DatePicker
+    id="settlement-range"
+    v-model="settlementRange"
+    label="Settlement period"
+    selection-mode="range"
+  />
+  <TimePicker
+    id="reminder-time"
+    v-model="reminderTime"
+    label="Reminder time"
+    :hour-cycle="12"
+  />
+  <DateTimePicker
+    id="transfer-at"
+    v-model="transferAt"
+    label="Transfer date and time"
+    helper="Choose when the transfer should be initiated."
+  />
+</template>
+```
 
 ## Build and package verification
 
@@ -272,18 +358,29 @@ with real application handlers:
 
 ```vue
 <script setup lang="ts">
+import { watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { createDashboardController, DashboardLayout, DashboardProvider } from 'crosswaya-ui'
+const route = useRoute()
+const router = useRouter()
 const dashboard = createDashboardController({
-  destinations: [{ id: 'home', label: 'Home', icon: 'House' }],
+  destinations: [
+    { id: 'home', label: 'Home', icon: 'House' },
+    { id: 'transactions', label: 'Transactions', icon: 'List' },
+  ],
+  initialDestination: typeof route.name === 'string' ? route.name : 'home',
   tabs: [{ id: 'transactions', label: 'Transactions' }],
   actions: [{ id: 'send', label: 'Send', icon: 'Send' }],
-  onNavigate: async id => { /* connect to your router */ },
+  onNavigate: async id => { await router.push({ name: id }) },
   onAction: async id => { /* connect to your application flow */ },
 })
+watch(() => route.name, name => {
+  if (typeof name === 'string') dashboard.setActiveDestination(name)
+}, { immediate: true })
 </script>
 <template>
   <DashboardProvider :controller="dashboard">
-    <DashboardLayout account-initials="JB" summary-label="Net worth" :summary-value="null">
+    <DashboardLayout header-height="68px" account-initials="JB" summary-label="Net worth" :summary-value="null">
       <template #transactions><p>No connected transactions yet.</p></template>
     </DashboardLayout>
   </DashboardProvider>
@@ -292,3 +389,58 @@ const dashboard = createDashboardController({
 
 An absent summary value is displayed as unavailable. Wire actions and
 navigation to application behavior rather than leaving demo handlers in place.
+`header-height` accepts pixels as a number or any CSS length as a string; it
+sets the minimum height for both dashboard header types. With Vue Router, use
+`onNavigate: id => router.push({ name: id })` and call
+`dashboard.setActiveDestination(id)` when browser back/forward changes the route.
+Set `page-title` and optional `page-subtitle` for the built-in page heading.
+Provide a `page-header` slot to replace the complete header with an application-
+specific layout; the slot receives the dashboard controller.
+
+Use `DashboardContent` when a page should share a flexible dashboard content
+layout. It provides header, actions, toolbar, metrics, primary, aside, and
+footer slots; select `wide-aside`, `balanced`, or `stacked` for the main grid.
+Pages can also skip it and render their own content directly inside
+`DashboardLayout`.
+
+```vue
+<script setup lang="ts">
+import { DashboardContent } from 'crosswaya-ui'
+</script>
+
+<template>
+  <DashboardContent eyebrow="Operations" title="Overview" description="Recent platform activity.">
+    <template #actions><button type="button">Export</button></template>
+    <template #metrics><!-- Compose metric cards from application data. --></template>
+    <template #primary><!-- Main page content. --></template>
+    <template #aside><!-- Supporting content. --></template>
+  </DashboardContent>
+</template>
+```
+
+Dashboard destinations can set `sectionDividerBefore` and `badge`. A page
+destination can provide a Vue `component` for the layout’s default content
+slot. Use an action destination (`kind: 'action'` with an `action` callback)
+for commands such as opening a dialog; it runs without changing the active
+page. `DashboardSidebar` also accepts explicit sections with `dividerBefore`
+and `collapsible`, and `DashboardLayout` forwards a `nav-item` slot with
+`item`, `active`, and `navigate` values when custom navigation rendering is
+needed.
+
+The sidebar header and account footer can be hidden independently in expanded
+and collapsed modes with `show-sidebar-header`,
+`show-sidebar-collapsed-header`, `show-sidebar-footer`, and
+`show-sidebar-collapsed-footer`. The shared Crosswaya SVG is exported as
+`CROSSWAYA_LOGO` (asset URL) and `CROSSWAYA_LOGO_SVG` (raw markup); the rail
+expand button uses the shared logo by default. Pass `sidebar-logo-url` to use
+another image. The sidebar width shifts smoothly while its rail and expanded
+panel cross-fade; transitions are shortened when reduced motion is requested.
+Replace a complete area with `sidebar-header`,
+`sidebar-collapsed-header`, `sidebar-footer`, or
+`sidebar-collapsed-footer`. Expanded header slots are available for
+`sidebar-header-leading`, `sidebar-header-content`, and
+`sidebar-header-trailing`; expanded footer slots are available for
+`sidebar-footer-leading`, `sidebar-footer-content`, and
+`sidebar-footer-trailing`. Use `sidebar-account-menu` to supply the account
+menu content. Slot props provide title, account details, logo URL, and
+expand/collapse/account-menu actions.

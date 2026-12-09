@@ -64,7 +64,7 @@ function choose(option: SelectOption) {
 <template>
   <div class="cw-field">
     <Label :html-for="id" :id="`${id}-label`">{{ label }}</Label>
-    <Popover v-model:open="open" :disabled="disabled" :label="label" width="min(360px, calc(100vw - 16px))">
+    <Popover v-model:open="open" :disabled="disabled" :label="label">
       <template #trigger>
         <button :id="id" type="button" class="cw-select-trigger" :disabled="disabled" :aria-invalid="error ? 'true' : undefined" :aria-labelledby="`${id}-label ${id}`" :aria-expanded="open" aria-haspopup="listbox" :aria-describedby="error ? `${id}-error` : helper ? `${id}-helper` : undefined" @keydown="onTriggerKeydown">
           <span :class="{ 'cw-placeholder': !selected }">{{ selected?.label ?? placeholder }}</span>
