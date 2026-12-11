@@ -298,7 +298,7 @@ function navigateFromMobileOverflow(id: string) {
 .dashboard-account-name{font-size:14px;font-weight:600}
 .dashboard-header-actions{display:flex;gap:8px}
 .dashboard-icon-button{display:grid;width:44px;height:44px;place-items:center;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer}
-.dashboard-content{display:grid;width:100%;min-width:0;min-height:0;flex:1;gap:18px;overflow-y:auto;overscroll-behavior:contain;padding:16px 24px calc(96px + env(safe-area-inset-bottom))}
+.dashboard-content{display:grid;width:100%;min-width:0;min-height:0;flex:1;gap:18px;overflow-y:auto;overscroll-behavior:contain;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}
 .dashboard-summary{position:relative}
 .dashboard-summary--default{padding:20px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
 .dashboard-insight{border:1px solid var(--line);border-radius:16px;background:var(--surface)}
@@ -333,10 +333,10 @@ function navigateFromMobileOverflow(id: string) {
 .dashboard-overflow-list button[aria-current="page"]{background:var(--accent-soft);color:var(--accent);font-weight:650}
 @media(min-width:760px){
   .dashboard-sidebar{display:flex}
-  .dashboard-content{padding:16px 24px 40px}
+  .dashboard-content{padding:12px}
   .dashboard-bottom-nav{display:none}
 }
-@media(max-width:1050px){.dashboard-header{padding-inline:20px}.dashboard-content{padding-inline:20px}}
-@media(max-width:759px){.dashboard-header{padding-inline:16px}.dashboard-content{gap:14px;padding:14px 16px calc(96px + env(safe-area-inset-bottom))}}
+@media(max-width:1050px){.dashboard-header{padding-inline:20px}.dashboard-content{padding-inline:12px}}
+@media(max-width:759px){.dashboard-header{padding-inline:16px}.dashboard-content{gap:14px;padding:12px 12px calc(96px + env(safe-area-inset-bottom))}}
 @media(max-width:420px){.dashboard-bottom-nav{justify-content:space-between;padding-inline:5px}.dashboard-bottom-nav button{min-width:0;flex:1;font-size:10px}}
 </style>

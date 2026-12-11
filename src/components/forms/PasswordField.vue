@@ -3,6 +3,8 @@ export interface PasswordFieldProps {
     id: string;
     label: string;
     modelValue?: string;
+    placeholder?: string;
+    showLockIcon?: boolean;
     helper?: string;
     error?: string;
     disabled?: boolean;
@@ -16,6 +18,7 @@ import Label from "./Label.vue";
 withDefaults(defineProps<PasswordFieldProps>(), {
     modelValue: "",
     autocomplete: "current-password",
+    showLockIcon: false,
 });
 defineEmits<{ "update:modelValue": [value: string] }>();
 const visible = ref(false);
@@ -27,10 +30,17 @@ const visible = ref(false);
             class="cw-password-wrap"
             :class="{ 'cw-password-wrap--error': error }"
         >
+            <CrosswayaIcon.LockKeyhole
+                v-if="showLockIcon"
+                class="cw-password-lock"
+                :size="18"
+                aria-hidden="true"
+            />
             <input
                 :id="id"
                 :value="modelValue"
                 :type="visible ? 'text' : 'password'"
+                :placeholder="placeholder"
                 :autocomplete="autocomplete"
                 :disabled="disabled"
                 :aria-invalid="error ? 'true' : undefined"
@@ -93,16 +103,25 @@ const visible = ref(false);
 .cw-password-wrap--error:focus-within {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--danger) 14%, transparent);
 }
+.cw-password-lock {
+    flex: none;
+    margin-left: 14px;
+    color: var(--muted);
+}
 .cw-password-wrap input {
     min-width: 0;
     flex: 1;
     min-height: 44px;
-    padding: 0 14px;
+    padding: 0 14px 0 10px;
     border: 0;
     outline: 0;
     background: transparent;
     color: var(--ink);
     font: inherit;
+}
+.cw-password-wrap input::placeholder {
+    color: var(--muted);
+    opacity: 1;
 }
 .cw-password-wrap button {
     display: grid;

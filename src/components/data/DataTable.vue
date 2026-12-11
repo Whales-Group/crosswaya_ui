@@ -37,6 +37,9 @@ export interface DataTableProps {
   emptyMessage?: string
   emptyAction?: DataTableEmptyAction
   caption?: string
+  subtitle?: string
+  /** Shows vertical separators between columns. */
+  columnDividers?: boolean
   pagination?: boolean
   /** Server mode leaves the supplied rows intact and emits page changes for the parent to fetch. */
   paginationMode?: 'client' | 'server'
@@ -67,6 +70,7 @@ const props = withDefaults(defineProps<DataTableProps>(), {
   sortKey: null,
   sortDirection: 'asc',
   emptyMessage: 'No records available.',
+  columnDividers: true,
   paginationMode: 'client',
   paginationLabel: 'Table pages',
   siblingCount: 1,
@@ -185,8 +189,11 @@ function sortBy(column: TableColumn) {
 <template>
   <div class="cw-table">
     <div class="cw-table-scroll">
-      <table>
-        <caption v-if="caption">{{ caption }}</caption>
+      <table :class="{ 'cw-table--column-dividers': columnDividers }">
+        <caption v-if="caption">
+          <span>{{ caption }}</span>
+          <span v-if="subtitle" class="cw-table-caption-subtitle">{{ subtitle }}</span>
+        </caption>
         <thead>
           <tr>
             <th
@@ -305,7 +312,9 @@ function sortBy(column: TableColumn) {
 <style scoped>
 .cw-table-scroll{max-width:100%;overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
 table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}
+.cw-table--column-dividers th+th,.cw-table--column-dividers td+td{border-left:1px solid var(--line)}
 caption{padding:12px 16px;text-align:left;font-weight:700}
+.cw-table-caption-subtitle{display:block;margin-top:4px;color:var(--muted);font-size:12px;font-weight:400;line-height:1.45}
 th{padding:12px 16px;background:var(--color-table-header);color:var(--muted);font-size:12px;font-weight:600;white-space:nowrap}
 th button{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:-12px -16px;padding:12px 16px;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;cursor:pointer}
 th button:hover{color:var(--accent)}

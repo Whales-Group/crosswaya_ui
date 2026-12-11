@@ -1,11 +1,11 @@
 <script lang="ts">
 import type { CrosswayaIconName } from '../../icons/CrosswayaIcon'
-export interface TextFieldProps { id: string; label: string; modelValue?: string; type?: 'text' | 'email' | 'tel' | 'url'; placeholder?: string; helper?: string; error?: string; disabled?: boolean; required?: boolean; autocomplete?: string; leadingIcon?: CrosswayaIconName; clearable?: boolean; maxLength?: number }
+export interface TextFieldProps { id: string; label: string; modelValue?: string; type?: 'text' | 'email' | 'tel' | 'url'; placeholder?: string; helper?: string; error?: string; disabled?: boolean; required?: boolean; autocomplete?: string; leadingIcon?: CrosswayaIconName; clearable?: boolean; maxLength?: number; showCharacterCount?: boolean }
 </script>
 <script setup lang="ts">
 import { CrosswayaIcon } from '../../icons/CrosswayaIcon'
 import Label from './Label.vue'
-withDefaults(defineProps<TextFieldProps>(), { modelValue: '', type: 'text' })
+withDefaults(defineProps<TextFieldProps>(), { modelValue: '', type: 'text', showCharacterCount: false })
 defineEmits<{ 'update:modelValue': [value: string] }>()
 </script>
 <template>
@@ -17,10 +17,10 @@ defineEmits<{ 'update:modelValue': [value: string] }>()
       <button v-if="clearable && modelValue && !disabled" type="button" class="cw-clear" :aria-label="`Clear ${label}`" @click="$emit('update:modelValue', '')"><CrosswayaIcon.X :size="16" /></button>
       <slot name="trailing" />
     </div>
-    <div v-if="maxLength || helper || error" class="cw-field-bottom">
+    <div v-if="(showCharacterCount && maxLength !== undefined) || helper || error" class="cw-field-bottom">
       <p v-if="error" :id="`${id}-error`" class="cw-error">{{ error }}</p>
       <p v-else-if="helper" :id="`${id}-helper`">{{ helper }}</p>
-      <span v-if="maxLength" class="cw-count">{{ modelValue.length }}/{{ maxLength }}</span>
+      <span v-if="showCharacterCount && maxLength !== undefined" class="cw-count">{{ modelValue.length }}/{{ maxLength }}</span>
     </div>
   </div>
 </template>

@@ -4,6 +4,8 @@ export interface PopoverProps {
   placement?: 'bottom-start' | 'bottom-end' | 'top-start' | 'top-end'
   label?: string
   width?: string
+  /** Inner spacing for the floating panel. Set to 0 for flush, edge-to-edge content. */
+  panelPadding?: string
   /** Size to the rendered content while keeping the panel inside maxWidth. */
   fitContent?: boolean
   /** Maximum width before content wraps onto additional lines. */
@@ -23,6 +25,7 @@ const props = withDefaults(defineProps<PopoverProps>(), {
   label: 'Open menu',
   fitContent: true,
   maxWidth: 'min(420px, calc(100vw - 16px))',
+  panelPadding: '8px',
 })
 const emit = defineEmits<{ 'update:open': [value: boolean] }>()
 const isOpen = computed(() => props.open)
@@ -32,6 +35,7 @@ const panelSizeStyle = computed(() => {
   return {
     width: props.fitContent ? 'max-content' : props.width ?? 'min(320px, calc(100vw - 16px))',
     maxWidth: props.maxWidth,
+    padding: props.panelPadding,
   }
 })
 const { trigger, panel } = useOverlayEngine(isOpen, {

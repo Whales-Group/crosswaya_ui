@@ -161,6 +161,9 @@ In practice, put the provider around the relevant application subtree and call
   `Spinner`, `ProgressBar`.
 - Display, navigation and data: `Divider`, `Chip`, `Tag`, `Breadcrumbs`,
   `Pagination`, `Accordion`, `Stepper`, `DataTable`.
+- Page content: `ContentLayout`, `ContentDetailLayout`, `ContentSearch`,
+  `ContentOverview`, `ContentStatCard`, `ContentFilterPopover`,
+  `ContentActionPopover`, `ContentEmptyState`.
 - Icons: `CrosswayaIcon`.
 - Dashboard: `DashboardProvider`, `DashboardLayout`, `DashboardSidebar`,
   `createDashboardController`, and the `useDashboard*` composables.
@@ -196,6 +199,10 @@ import { Avatar } from 'crosswaya-ui'
 For account menus, `DropdownMenuItem.separatorBefore` inserts a horizontal
 separator before an item, and `destructive` gives destructive actions the
 danger color treatment.
+
+`Popover` panels use 8px of inner padding by default. Set `panel-padding="0"`
+when a composed popover should use the outer panel border without a second
+inset frame.
 
 `CommandSearch` opens with `⌘F` on Apple platforms and `Ctrl+F` elsewhere. It
 groups searchable items into modules, functions, and views, supports quick
@@ -397,26 +404,49 @@ Set `page-title` and optional `page-subtitle` for the built-in page heading.
 Provide a `page-header` slot to replace the complete header with an application-
 specific layout; the slot receives the dashboard controller.
 
-Use `DashboardContent` when a page should share a flexible dashboard content
-layout. It provides header, actions, toolbar, metrics, primary, aside, and
-footer slots; select `wide-aside`, `balanced`, or `stacked` for the main grid.
-Pages can also skip it and render their own content directly inside
-`DashboardLayout`.
+Use `ContentLayout` when an individual page benefits from the same flexible
+content frame. It stays separate from `DashboardLayout` and owns no routing,
+data fetching, permissions, filtering, pagination, or mutations. The page title
+belongs to the dashboard's page header; the content frame provides optional
+centered search, right-aligned actions, statistics, filters, content, and a
+footer. Each region is optional; use the slots that fit that page. The frame is
+transparent by default so the page can place its stats cards and tables
+directly; opt into a body surface only when that page needs one. Choose
+`wide-aside`, `balanced`, or `stacked` when a page needs both a primary region
+and an aside.
 
 ```vue
 <script setup lang="ts">
-import { DashboardContent } from 'crosswaya-ui'
+import { ContentLayout, ContentSearch, ContentStatCard } from 'crosswaya-ui'
+import { ref } from 'vue'
+
+const search = ref('')
 </script>
 
 <template>
-  <DashboardContent eyebrow="Operations" title="Overview" description="Recent platform activity.">
-    <template #actions><button type="button">Export</button></template>
-    <template #metrics><!-- Compose metric cards from application data. --></template>
-    <template #primary><!-- Main page content. --></template>
-    <template #aside><!-- Supporting content. --></template>
-  </DashboardContent>
+  <ContentLayout>
+    <template #search><ContentSearch v-model="search" placeholder="Search records" /></template>
+    <template #trailing><button type="button">Export</button></template>
+    <template #stats>
+      <ContentStatCard icon="Users" label="Customers" :value="120" />
+    </template>
+    <template #filters><!-- Page-owned filter controls. --></template>
+    <template #default><!-- Page-owned table, list, or workflow. --></template>
+    <template #footer><!-- Optional page-owned pagination or result summary. --></template>
+  </ContentLayout>
 </template>
 ```
+
+`ContentDetailLayout` is an optional record-detail frame with a section rail.
+The page owns the active section (`v-model:active-detail-id`), navigation data,
+and detail content. It shares the same optional page header and surface settings
+as `ContentLayout`; it does not choose routes or load the selected record.
+
+`ContentOverview` composes a primary list with optional secondary and tertiary
+regions and an optional footer row. Each primary item can be passive or provide
+an `onClick` action; scoped `leading` and `trailing` slots customize item marks
+and status content. Use `primary-action`, `secondary`, `tertiary`, and `footer`
+slots for page-specific controls and panels.
 
 Dashboard destinations can set `sectionDividerBefore` and `badge`. A page
 destination can provide a Vue `component` for the layout’s default content

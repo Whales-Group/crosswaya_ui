@@ -10,11 +10,16 @@ export interface TextareaProps {
     disabled?: boolean;
     required?: boolean;
     maxLength?: number;
+    showCharacterCount?: boolean;
 }
 </script>
 <script setup lang="ts">
 import Label from './Label.vue'
-withDefaults(defineProps<TextareaProps>(), { modelValue: "", rows: 4 });
+withDefaults(defineProps<TextareaProps>(), {
+    modelValue: "",
+    rows: 4,
+    showCharacterCount: false,
+});
 defineEmits<{ "update:modelValue": [value: string] }>();
 </script>
 <template>
@@ -38,10 +43,13 @@ defineEmits<{ "update:modelValue": [value: string] }>();
                 )
             "
         />
-        <div class="cw-textarea-bottom">
+        <div
+            v-if="error || helper || (showCharacterCount && maxLength !== undefined)"
+            class="cw-textarea-bottom"
+        >
             <p v-if="error" :id="`${id}-error`" class="cw-error">{{ error }}</p>
             <p v-else-if="helper" :id="`${id}-helper`">{{ helper }}</p>
-            <span v-if="maxLength"
+            <span v-if="showCharacterCount && maxLength !== undefined"
                 >{{ modelValue.length }}/{{ maxLength }}</span
             >
         </div>
