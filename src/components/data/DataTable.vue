@@ -55,6 +55,8 @@ export interface DataTableProps {
   rowActions?: DataTableRowActions
   rowActionsLabel?: string | ((row: TableRecord) => string)
   rowActionsPlacement?: DropdownMenuProps['placement']
+  /** Accessible label for the expanded-row toggle. The expanded-row slot enables it. */
+  expansionLabel?: (row: TableRecord) => string
 }
 </script>
 
@@ -88,6 +90,10 @@ const emit = defineEmits<{
 
 const slots = useSlots()
 const pageSizeSelectId = `cw-table-page-size-${useId()}`
+const tableId = useId()
+const expandedKeys = ref(new Set<string>())
+const expandable = computed(() => Boolean(slots['expanded-row']))
+const columnCount = computed(() => props.columns.length + Number(hasRowActions.value) + Number(expandable.value))
 const localPage = ref(1)
 const localPageSize = ref(props.pageSize ?? props.pageSizeOptions?.[0])
 
@@ -141,6 +147,20 @@ const rowRange = computed(() => {
 watch(pageCount, count => {
   if (props.page == null && localPage.value > count) localPage.value = count
 })
+watch(() => props.rows, rows => {
+  const keys = new Set(rows.map(row => String(row[props.rowKey])))
+  expandedKeys.value = new Set([...expandedKeys.value].filter(key => keys.has(key)))
+})
+
+function toggleExpanded(row: TableRecord) {
+  const key = String(row[props.rowKey])
+  const next = new Set(expandedKeys.value)
+  if (next.has(key)) next.delete(key)
+  else next.add(key)
+  expandedKeys.value = next
+}
+function isExpanded(row: TableRecord) { return expandedKeys.value.has(String(row[props.rowKey])) }
+function expansionId(row: TableRecord) { return `cw-table-${tableId}-row-${encodeURIComponent(String(row[props.rowKey]))}` }
 
 function changePage(page: number) {
   const nextPage = Math.min(pageCount.value, Math.max(1, page))
@@ -196,6 +216,7 @@ function sortBy(column: TableColumn) {
         </caption>
         <thead>
           <tr>
+            <th v-if="expandable" scope="col" class="cw-expand-cell"><span class="cw-visually-hidden">Expand row</span></th>
             <th
               v-for="column in columns"
               :key="column.key"
@@ -222,7 +243,15 @@ function sortBy(column: TableColumn) {
           </tr>
         </thead>
         <tbody>
-          <tr v-for="(row, index) in displayedRows" :key="String(row[rowKey] ?? index)" class="cw-table-row">
+          <template v-for="(row, index) in displayedRows" :key="String(row[rowKey] ?? index)">
+          <tr class="cw-table-row">
+            <td v-if="expandable" class="cw-expand-cell">
+              <button type="button" class="cw-expand-trigger" :aria-expanded="isExpanded(row)"
+                :aria-controls="expansionId(row)" :aria-label="expansionLabel?.(row) || 'Expand row'"
+                @click="toggleExpanded(row)">
+                <CrosswayaIcon.ChevronDown :size="18" :class="{ 'cw-expand-open': isExpanded(row) }" />
+              </button>
+            </td>
             <td
               v-for="column in columns"
               :key="column.key"
@@ -263,8 +292,14 @@ function sortBy(column: TableColumn) {
               </slot>
             </td>
           </tr>
+          <tr v-if="expandable" v-show="isExpanded(row)" :id="expansionId(row)" class="cw-expanded-row">
+            <td :colspan="columnCount">
+              <slot v-if="isExpanded(row)" name="expanded-row" :row="row" />
+            </td>
+          </tr>
+          </template>
           <tr v-if="!displayedRows.length">
-            <td :colspan="Math.max(1, columns.length + (hasRowActions ? 1 : 0))" class="cw-table-empty">
+            <td :colspan="Math.max(1, columnCount)" class="cw-table-empty">
               <div class="cw-table-empty-content">
                 <div class="cw-table-empty-message"><slot name="empty">{{ emptyMessage }}</slot></div>
                 <Button
@@ -324,6 +359,13 @@ td{padding:14px 16px;border-top:1px solid var(--line);color:var(--ink);transitio
 .cw-actions-heading,.cw-actions-cell{text-align:center;width:1%;white-space:nowrap}
 .cw-row-actions-trigger{display:grid;place-items:center;width:38px;height:38px;padding:0;border:0;border-radius:10px;background:transparent;color:var(--muted);cursor:pointer}
 .cw-row-actions-trigger:hover,.cw-row-actions-trigger[aria-expanded="true"]{background:var(--subtle);color:var(--ink)}
+.cw-expand-cell{width:1%;padding:8px 8px 8px 12px;white-space:nowrap}
+.cw-expand-trigger{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:var(--muted);cursor:pointer}
+.cw-expand-trigger:hover,.cw-expand-trigger:focus-visible{background:var(--subtle);color:var(--ink)}
+.cw-expand-trigger svg{transform:rotate(-90deg);transition:transform .15s ease}
+.cw-expand-trigger .cw-expand-open{transform:rotate(0)}
+.cw-expanded-row>td{padding:12px 16px;background:var(--subtle)}
+.cw-visually-hidden{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 .cw-table-empty{padding:0;color:var(--muted);text-align:center}
 .cw-table-empty-content{display:grid;min-height:256px;align-content:center;justify-items:center;gap:14px;padding:48px 16px}
 .cw-table-empty-message{color:var(--muted)}
